@@ -1,0 +1,50 @@
+rules_version = '2';
+
+// قواعد الحماية: لا يُخزَّن إلا الاسم المستعار + نسب الإنجاز (+ رمز الإشعارات لمن فعّلها).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // رمز الاسترجاع → معرّف الملف. يُقرأ فقط بمعرفة الرمز نفسه، ولا يمكن سرد الرموز.
+    match /keys/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && code.size() == 8
+        && request.resource.data.keys().hasOnly(['profileId'])
+        && request.resource.data.profileId is string;
+      allow update, delete: if false;
+    }
+
+    // ربط الجهاز (uid مجهول) بملف. لا يُنشأ إلا بمعرفة رمز الاسترجاع الصحيح.
+    match /members/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['profileId', 'code'])
+        && getAfter(/databases/$(database)/documents/keys/$(request.resource.data.code)).data.profileId
+           == request.resource.data.profileId;
+      allow delete: if false;
+    }
+
+    // الليدربورد: قراءة للجميع، والكتابة فقط لصاحب الملف.
+    match /profiles/{profileId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && getAfter(/databases/$(database)/documents/members/$(request.auth.uid)).data.profileId == profileId
+        && request.resource.data.keys().hasOnly(['nickname', 'days', 'updatedAt'])
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() <= 24
+        && request.resource.data.days is map
+        && request.resource.data.days.size() <= 31;
+      allow delete: if false;
+    }
+
+    // إعدادات الإشعارات: يكتبها صاحبها فقط، ولا يقرؤها إلا الخادم (Admin SDK يتجاوز القواعد).
+    match /push/{uid} {
+      allow read: if false;
+      allow create, update, delete: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}

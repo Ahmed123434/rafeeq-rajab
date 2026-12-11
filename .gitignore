@@ -1,0 +1,10 @@
+node_modules
+dist
+dev-dist
+.env.local
+*.local
+scripts/node_modules
+service-account*.json
+.claude/
+tsconfig.tsbuildinfo
+CLAUDE.md

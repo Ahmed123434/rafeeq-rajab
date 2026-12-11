@@ -1,0 +1,86 @@
+@import 'tailwindcss';
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+@import '@fontsource/amiri/400.css';
+@import '@fontsource/amiri/700.css';
+
+/* نفس الهوية في الثيمين؛ يختلف السطوع والتباين فقط */
+:root {
+  --bg: #f6f0e4;
+  --surface: #fffaf1;
+  --surface-2: #f0e6d3;
+  --ink: #2b2418;
+  --muted: #76694f;
+  --line: #e3d6bd;
+  --accent: #8a6524;
+  --accent-ink: #fffaf1;
+  --accent-soft: #efe0c0;
+  --green: #2f6b57;
+  --green-soft: #dcebe3;
+  --gold: #c9a24a;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --bg: #13110d;
+  --surface: #1d1a15;
+  --surface-2: #27231c;
+  --ink: #e9dfcb;
+  --muted: #a99c84;
+  --line: #3a3429;
+  --accent: #d2ad66;
+  --accent-ink: #1b160d;
+  --accent-soft: #3a301f;
+  --green: #7cc0a5;
+  --green-soft: #1f3a30;
+  --gold: #d9b45c;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
+  --color-gold: var(--gold);
+  --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-dua: 'Amiri', 'IBM Plex Sans Arabic', serif;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  transition: background-color 0.4s ease;
+}
+
+/* نصوص الأدعية الطويلة: خط أكبر وتباعد مريح */
+.dua {
+  font-family: var(--font-dua);
+  font-size: 1.25rem;
+  line-height: 2.2;
+  white-space: pre-line;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}

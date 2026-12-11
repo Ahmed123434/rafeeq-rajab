@@ -1,0 +1,144 @@
+// كل بيانات المستخدم الشخصية تُحفظ محلياً فقط (localStorage) ولا تُرفع لأي خادم.
+import { useSyncExternalStore } from 'react'
+
+export type ThemeMode = 'auto' | 'light' | 'dark'
+export type FastStatus = '' | 'none' | 'mustahab' | 'qada' | 'na'
+
+export type Settings = {
+  nickname: string
+  sunset: string // وقت بداية اليوم التقريبي "HH:MM"
+  sunrise: string // نهاية الليل التقريبية (للثيم)
+  offset: number // إزاحة بداية رجب: -1 | 0 | 1
+  theme: ThemeMode
+  reminderEnabled: boolean
+  reminderTime: string
+  nightAlerts: boolean
+  quranTarget: number
+}
+
+export type DayLog = {
+  values: Record<string, boolean | boolean[] | number>
+  notes: Record<string, string>
+  journal: string
+}
+
+export type CustomDeed = {
+  id: string
+  title: string
+  type: 'check' | 'counter'
+  target: number
+  days: 'all' | number[]
+}
+
+export type Goals = {
+  goals: string[]
+  habits: { text: string; start: string }[]
+}
+
+export type Identity = {
+  /** معرّف الملف في الليدربورد (يبقى ثابتاً عبر الأجهزة) */
+  profileId: string
+  recoveryCode: string
+}
+
+export type AppState = {
+  onboarded: boolean
+  settings: Settings
+  days: Record<number, DayLog>
+  fasting: Record<number, { status: FastStatus; note: string }>
+  customDeeds: CustomDeed[]
+  goals: Goals
+  identity: Identity | null
+  /** آخر يوم فتح فيه المستخدم التطبيق — لبطاقة ملخص اليوم المنتهي */
+  lastSeenDay: number
+  /** رمز FCM لهذا الجهاز إن فُعّلت الإشعارات */
+  pushToken: string | null
+  /** آخر يوم أُغلق فيه تذكير داخل التطبيق */
+  reminderDismissed: string
+}
+
+const KEY = 'rafeeq-rajab:v1'
+
+export const DEFAULT_SETTINGS: Settings = {
+  nickname: '',
+  sunset: '17:00',
+  sunrise: '06:00',
+  offset: 0,
+  theme: 'auto',
+  reminderEnabled: false,
+  reminderTime: '17:00',
+  nightAlerts: true,
+  quranTarget: 5,
+}
+
+const initial: AppState = {
+  onboarded: false,
+  settings: DEFAULT_SETTINGS,
+  days: {},
+  fasting: {},
+  customDeeds: [],
+  goals: { goals: ['', '', ''], habits: [{ text: '', start: '' }] },
+  identity: null,
+  lastSeenDay: 0,
+  pushToken: null,
+  reminderDismissed: '',
+}
+
+function load(): AppState {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (!raw) return initial
+    const parsed = JSON.parse(raw) as Partial<AppState>
+    return { ...initial, ...parsed, settings: { ...DEFAULT_SETTINGS, ...parsed.settings } }
+  } catch {
+    return initial
+  }
+}
+
+let state: AppState = load()
+const listeners = new Set<() => void>()
+
+export function getState() {
+  return state
+}
+
+export function setState(update: (s: AppState) => AppState) {
+  state = update(state)
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state))
+  } catch {
+    // التخزين غير متاح (وضع خاص مثلاً) — نكمل في الذاكرة فقط
+  }
+  listeners.forEach((l) => l())
+}
+
+function subscribe(l: () => void) {
+  listeners.add(l)
+  return () => listeners.delete(l)
+}
+
+export function useAppState<T>(select: (s: AppState) => T): T {
+  return useSyncExternalStore(subscribe, () => select(state))
+}
+
+export const emptyDay = (): DayLog => ({ values: {}, notes: {}, journal: '' })
+
+export function updateDay(day: number, fn: (d: DayLog) => DayLog) {
+  setState((s) => ({ ...s, days: { ...s.days, [day]: fn(s.days[day] ?? emptyDay()) } }))
+}
+
+export function setFast(day: number, status: FastStatus, note?: string) {
+  setState((s) => {
+    const prev = s.fasting[day] ?? { status: '', note: '' }
+    return { ...s, fasting: { ...s.fasting, [day]: { status, note: note ?? prev.note } } }
+  })
+}
+
+export function updateSettings(patch: Partial<Settings>) {
+  setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }))
+}
+
+/** استبدال كامل للحالة (استيراد نسخة احتياطية) */
+export function replaceState(next: AppState) {
+  setState(() => ({ ...initial, ...next, settings: { ...DEFAULT_SETTINGS, ...next.settings } }))
+}
