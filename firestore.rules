@@ -6,6 +6,13 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
 
+    // الأدمن: من كان معرّف ملفه ضمن config/admins.profileIds (يُضاف يدوياً من لوحة Firebase)
+    function isAdmin() {
+      return signedIn()
+        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.profileId
+           in get(/databases/$(database)/documents/config/admins).data.profileIds;
+    }
+
     // رمز الاسترجاع → معرّف الملف. يُقرأ فقط بمعرفة الرمز نفسه، ولا يمكن سرد الرموز.
     match /keys/{code} {
       allow get: if signedIn();
@@ -37,8 +44,22 @@ service cloud.firestore {
         && request.resource.data.nickname is string
         && request.resource.data.nickname.size() <= 24
         && request.resource.data.days is map
-        && request.resource.data.days.size() <= 31;
-      allow delete: if false;
+        && request.resource.data.days.size() <= 31
+        && !exists(/databases/$(database)/documents/banned/$(profileId));
+      allow delete: if isAdmin();
+    }
+
+    // الملفات المحذوفة من الأدمن: لا يمكن لأصحابها إعادة الظهور في الترتيب
+    match /banned/{profileId} {
+      allow read: if signedIn();
+      allow create, delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // إعدادات عامة (قائمة الأدمن) — تُعدّل من لوحة Firebase فقط
+    match /config/{doc} {
+      allow read: if signedIn();
+      allow write: if false;
     }
 
     // إعدادات الإشعارات: يكتبها صاحبها فقط، ولا يقرؤها إلا الخادم (Admin SDK يتجاوز القواعد).

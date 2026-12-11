@@ -99,6 +99,30 @@ export async function fetchBoard(): Promise<BoardRow[]> {
   return snap.docs.map((d) => ({ id: d.id, nickname: d.data().nickname ?? '', days: d.data().days ?? {} }))
 }
 
+/** هل هذا الملف ضمن قائمة الأدمن (config/admins.profileIds)؟ */
+export async function fetchIsAdmin(profileId: string): Promise<boolean> {
+  await ensureUid()
+  const snap = await getDoc(doc(fb().db, 'config', 'admins'))
+  const ids = snap.data()?.profileIds
+  return Array.isArray(ids) && ids.includes(profileId)
+}
+
+/** هل حذف الأدمن هذا الملف من الترتيب؟ */
+export async function fetchIsBanned(profileId: string): Promise<boolean> {
+  await ensureUid()
+  return (await getDoc(doc(fb().db, 'banned', profileId))).exists()
+}
+
+/** حذف ملف من الترتيب ومنعه من الظهور مجدداً (للأدمن فقط — تفرضه القواعد) */
+export async function adminDeleteProfile(profileId: string, nickname: string) {
+  await ensureUid()
+  const { db } = fb()
+  const batch = writeBatch(db)
+  batch.set(doc(db, 'banned', profileId), { nickname, at: serverTimestamp() })
+  batch.delete(doc(db, 'profiles', profileId))
+  await batch.commit()
+}
+
 export type PushPrefs = {
   token: string
   reminderEnabled: boolean

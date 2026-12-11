@@ -22,6 +22,16 @@ export function SettingsView() {
         <Row label="الاسم المستعار">
           <input className={`${inputClass} w-44`} maxLength={24} value={st.nickname} onChange={(e) => updateSettings({ nickname: e.target.value })} />
         </Row>
+        {s.identity && (
+          <div className="flex items-center justify-between gap-2 text-xs text-muted">
+            <span>
+              معرّف ملفي: <span dir="ltr" className="font-mono">{s.identity.profileId}</span>
+            </span>
+            <button className="text-accent" onClick={() => navigator.clipboard?.writeText(s.identity!.profileId)}>
+              نسخ
+            </button>
+          </div>
+        )}
         {firebaseConfigured && (
           <div className="flex flex-wrap gap-2">
             {s.identity ? (
