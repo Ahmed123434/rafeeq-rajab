@@ -42,24 +42,35 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    // قفل تمرير الصفحة خلفها حتى يتحرك محتوى النافذة وحده
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
   }, [open, onClose])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-label={title}
-        className="safe-bottom max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-line bg-surface p-5 sm:rounded-3xl"
+        className="flex max-h-[85dvh] w-full max-w-lg flex-col rounded-t-3xl border border-line bg-surface sm:rounded-3xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-5 py-3">
           <h3 className="text-lg font-semibold">{title}</h3>
           <button onClick={onClose} className="rounded-full px-3 py-1 text-muted hover:bg-surface-2" aria-label="إغلاق">
             ✕
           </button>
         </div>
-        {children}
+        <div
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-4"
+          style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}
+        >
+          {children}
+        </div>
       </div>
     </div>
   )
