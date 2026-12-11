@@ -2,10 +2,11 @@ import { useState } from 'react'
 import { FontSizeButtons } from '../components/ReaderBar'
 import { CATEGORY_TITLES, DUAS, type Dua, type DuaCategory } from '../data/duas'
 import { ZIYARAT } from '../data/ziyarat'
+import { MORE_DUAS } from '../data/moreDuas'
 import { useAppState } from '../lib/store'
 import { QuranView } from './QuranView'
 
-const ALL: Dua[] = [...DUAS, ...ZIYARAT]
+const ALL: Dua[] = [...DUAS, ...MORE_DUAS, ...ZIYARAT]
 
 export type LibrarySection = 'quran' | 'duas'
 

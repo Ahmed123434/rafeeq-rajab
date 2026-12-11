@@ -1,7 +1,7 @@
 // مكتبة الأدعية والزيارات للقراءة داخل التطبيق.
 // ⚠️ منقولة من كتيّب «أعمال شهر رجب» (نادي سنبلة) ومن نصوص ويكي شيعة — تحتاج مراجعة قبل النشر الواسع.
 
-export type DuaCategory = 'rajab-daily' | 'ziyarat'
+export type DuaCategory = 'rajab-daily' | 'rajab-special' | 'ziyarat' | 'general'
 
 export type Dua = {
   id: string
@@ -17,7 +17,9 @@ export type Dua = {
 
 export const CATEGORY_TITLES: Record<DuaCategory, string> = {
   'rajab-daily': 'أدعية كلّ يوم من رجب',
+  'rajab-special': 'أعمال خاصة في رجب',
   ziyarat: 'الزيارات',
+  general: 'أدعية عامة',
 }
 
 const BOOKLET = 'كتيّب أعمال شهر رجب — نادي سنبلة القرآني (عن مفاتيح الجنان)'

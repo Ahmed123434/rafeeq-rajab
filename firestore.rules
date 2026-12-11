@@ -21,7 +21,10 @@ service cloud.firestore {
         && code.size() == 8
         && request.resource.data.keys().hasOnly(['profileId'])
         && request.resource.data.profileId is string;
-      allow update, delete: if false;
+      allow update: if false;
+      // حذف الحساب: صاحب الرمز فقط
+      allow delete: if signedIn()
+        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.code == code;
     }
 
     // ربط الجهاز (uid مجهول) بملف. لا يُنشأ إلا بمعرفة رمز الاسترجاع الصحيح.
@@ -32,7 +35,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['profileId', 'code'])
         && getAfter(/databases/$(database)/documents/keys/$(request.resource.data.code)).data.profileId
            == request.resource.data.profileId;
-      allow delete: if false;
+      allow delete: if signedIn() && request.auth.uid == uid;
     }
 
     // الليدربورد: قراءة للجميع، والكتابة فقط لصاحب الملف.
@@ -46,7 +49,8 @@ service cloud.firestore {
         && request.resource.data.days is map
         && request.resource.data.days.size() <= 31
         && !exists(/databases/$(database)/documents/banned/$(profileId));
-      allow delete: if isAdmin();
+      allow delete: if isAdmin()
+        || (signedIn() && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.profileId == profileId);
     }
 
     // الملفات المحذوفة من الأدمن: لا يمكن لأصحابها إعادة الظهور في الترتيب

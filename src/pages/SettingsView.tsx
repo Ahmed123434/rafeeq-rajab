@@ -3,7 +3,7 @@ import { GoalsEditor } from '../components/GoalsEditor'
 import { NotificationSetup } from '../components/NotificationSetup'
 import { RecoverForm, RecoveryCodeBox } from '../components/Recovery'
 import { Card, SectionTitle, Sheet, buttonClass, ghostButtonClass, inputClass } from '../components/ui'
-import { createIdentity, firebaseConfigured } from '../lib/firebase'
+import { createIdentity, deleteAccount, firebaseConfigured } from '../lib/firebase'
 import { RAJAB_DAYS, formatGregorian, gregorianOf, toArabicDigits } from '../lib/hijri'
 import { syncPushPrefs } from '../lib/notify'
 import { getState, replaceState, setState, updateSettings, useAppState, type AppState, type CustomDeed, type ThemeMode } from '../lib/store'
@@ -139,6 +139,16 @@ export function SettingsView() {
           استيراد نسخة احتياطية
           <input type="file" accept="application/json,.json" className="hidden" onChange={importBackup} />
         </label>
+      </Card>
+
+      <SectionTitle>حذف الحساب</SectionTitle>
+      <Card className="space-y-2">
+        <p className="text-sm leading-7 text-muted">
+          يحذف اسمك ونسبك من الترتيب ورمز الاسترجاع، ثم يمسح كل بيانات التطبيق من هذا الجهاز (الأعمال واليوميات والأهداف). لا يمكن التراجع.
+        </p>
+        <button className="w-full rounded-xl border border-red-500 px-4 py-2.5 font-semibold text-red-500" onClick={removeAccount}>
+          حذف حسابي نهائياً
+        </button>
       </Card>
 
       <p className="py-4 text-center text-xs text-muted">رفيق رجب · بياناتك الشخصية على جهازك فقط</p>
@@ -280,6 +290,26 @@ function CustomDeedsEditor() {
       <p className="text-xs text-muted">الأعمال المخصصة على جهازك فقط وتُحسب ضمن نسبة إنجازك.</p>
     </div>
   )
+}
+
+async function removeAccount() {
+  if (!confirm('هل تريد حذف حسابك نهائياً؟ سيُحذف اسمك من الترتيب، وتُمسح كل بياناتك من هذا الجهاز.')) return
+  if (!confirm('تأكيد أخير: لا يمكن استرجاع أي شيء بعد الحذف. متابعة؟')) return
+  const { identity } = getState()
+  if (identity && firebaseConfigured) {
+    try {
+      await deleteAccount(identity)
+    } catch {
+      alert('تعذّر حذف بياناتك من الخادم — تأكد من الاتصال بالإنترنت وحاول مرة أخرى.')
+      return
+    }
+  }
+  try {
+    localStorage.clear()
+  } catch {
+    // لا بأس
+  }
+  location.reload()
 }
 
 function download(name: string, content: string, type: string) {

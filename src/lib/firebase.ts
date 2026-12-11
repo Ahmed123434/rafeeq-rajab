@@ -123,6 +123,18 @@ export async function adminDeleteProfile(profileId: string, nickname: string) {
   await batch.commit()
 }
 
+/** حذف الحساب: الملف من الترتيب + رمز الاسترجاع + ربط الجهاز + اشتراك الإشعارات */
+export async function deleteAccount(identity: Identity) {
+  const uid = await ensureUid()
+  const { db } = fb()
+  const batch = writeBatch(db)
+  batch.delete(doc(db, 'profiles', identity.profileId))
+  batch.delete(doc(db, 'keys', identity.recoveryCode))
+  batch.delete(doc(db, 'push', uid))
+  batch.delete(doc(db, 'members', uid))
+  await batch.commit()
+}
+
 export type PushPrefs = {
   token: string
   reminderEnabled: boolean
