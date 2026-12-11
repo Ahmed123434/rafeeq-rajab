@@ -91,6 +91,15 @@ export function DeedRow({ deed, day }: { deed: Deed; day: number }) {
       {k.type === 'counter' && (
         <div className="mt-3 flex items-center justify-between gap-3">
           <Stepper value={typeof value === 'number' ? value : 0} onChange={setValue} />
+          {deed.id === 'quran' && (
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('open-library', { detail: 'quran' }))}
+              className="rounded-lg bg-accent px-3 py-1.5 text-sm font-semibold text-accent-ink"
+            >
+              📖 اقرأ
+            </button>
+          )}
           <span className="text-sm text-muted">
             الهدف: {toArabicDigits(k.target === 'quran' ? quranTarget : k.target)} {k.unit}
           </span>

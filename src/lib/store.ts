@@ -14,6 +14,8 @@ export type Settings = {
   reminderTime: string
   nightAlerts: boolean
   quranTarget: number
+  /** تكبير خط القارئ (القرآن والأدعية) */
+  readerScale: number
 }
 
 export type DayLog = {
@@ -55,6 +57,10 @@ export type AppState = {
   pushToken: string | null
   /** آخر يوم أُغلق فيه تذكير داخل التطبيق */
   reminderDismissed: string
+  /** آخر صفحة مصحف فُتحت */
+  quranPage: number
+  /** صفحات المصحف المحسوبة في ورد كل يوم (لمنع العدّ مرتين) */
+  quranRead: Record<number, number[]>
 }
 
 const KEY = 'rafeeq-rajab:v1'
@@ -69,6 +75,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reminderTime: '17:00',
   nightAlerts: true,
   quranTarget: 5,
+  readerScale: 1,
 }
 
 const initial: AppState = {
@@ -82,6 +89,8 @@ const initial: AppState = {
   lastSeenDay: 0,
   pushToken: null,
   reminderDismissed: '',
+  quranPage: 1,
+  quranRead: {},
 }
 
 function load(): AppState {

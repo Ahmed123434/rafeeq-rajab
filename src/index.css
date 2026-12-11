@@ -3,6 +3,7 @@
 @import '@fontsource/ibm-plex-sans-arabic/600.css';
 @import '@fontsource/amiri/400.css';
 @import '@fontsource/amiri/700.css';
+@import '@fontsource/amiri-quran/arabic-400.css';
 
 /* نفس الهوية في الثيمين؛ يختلف السطوع والتباين فقط */
 :root {
@@ -52,6 +53,7 @@
   --color-gold: var(--gold);
   --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --font-dua: 'Amiri', 'IBM Plex Sans Arabic', serif;
+  --font-quran: 'Amiri Quran', 'Amiri', serif;
 }
 
 html,
@@ -72,6 +74,28 @@ body {
   font-size: 1.25rem;
   line-height: 2.2;
   white-space: pre-line;
+}
+
+/* القارئ: حجم الخط يتبع --reader-scale (أزرار A+ / A−) */
+.reader-dua {
+  font-family: var(--font-dua);
+  font-size: calc(1.35rem * var(--reader-scale, 1));
+  line-height: 2.3;
+  white-space: pre-line;
+}
+
+.reader-quran {
+  font-family: var(--font-quran);
+  font-size: calc(1.6rem * var(--reader-scale, 1));
+  line-height: 2.6;
+  text-align: justify;
+  text-align-last: center;
+}
+
+.ayah-num {
+  font-family: var(--font-quran);
+  color: var(--accent);
+  white-space: nowrap;
 }
 
 input,
