@@ -8,3 +8,5 @@ service-account*.json
 .claude/
 tsconfig.tsbuildinfo
 CLAUDE.md
+.firebase/
+firebase-debug.log
