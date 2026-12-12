@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { GoalsEditor } from '../components/GoalsEditor'
+import { InstallButton } from '../components/InstallPrompt'
 import { RecoverForm, RecoveryCodeBox } from '../components/Recovery'
 import { Card, SectionTitle, Sheet, buttonClass, ghostButtonClass, inputClass } from '../components/ui'
 import { createIdentity, deleteAccount, firebaseConfigured } from '../lib/firebase'
@@ -14,6 +15,8 @@ export function SettingsView() {
   return (
     <div className="space-y-2 pt-4">
       <h1 className="text-center text-2xl font-semibold">الإعدادات</h1>
+
+      <InstallButton />
 
       <SectionTitle>الحساب</SectionTitle>
       <Card className="space-y-3">

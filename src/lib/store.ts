@@ -62,6 +62,8 @@ export type AppState = {
   quranRead: Record<number, number[]>
   /** آخر SESSION_EPOCH طبّقه هذا الجهاز */
   sessionEpoch: number
+  /** أُغلقت بطاقة «ثبّت التطبيق» في الصفحة الرئيسية */
+  installDismissed: boolean
 }
 
 const KEY = 'rafeeq-rajab:v1'
@@ -98,6 +100,7 @@ const initial: AppState = {
   quranPage: 1,
   quranRead: {},
   sessionEpoch: SESSION_EPOCH,
+  installDismissed: false,
 }
 
 function load(): AppState {

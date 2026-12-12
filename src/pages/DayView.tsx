@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { DeedRow } from '../components/DeedRow'
 import { RewardsCard } from '../components/RewardsCard'
+import { InstallCard } from '../components/InstallPrompt'
 import { Card, ProgressRing, SectionTitle, inputClass } from '../components/ui'
 import { OCCASIONS, importantNights } from '../data/occasions'
 import {
@@ -71,6 +72,8 @@ export function DayView({ day, onDay }: { day: number; onDay: (d: number) => voi
       {isToday && outside === 'after' && (
         <Card className="text-center text-sm">انقضى شهر رجب — تقبّل الله أعمالكم. يمكنك مراجعة أيامك من صفحة الشهر.</Card>
       )}
+
+      {isToday && <InstallCard />}
 
       {isToday && <EndedDaySummary today={clampDay(today)} />}
 
