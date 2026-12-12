@@ -1,5 +1,6 @@
 // كل بيانات المستخدم الشخصية تُحفظ محلياً فقط (localStorage) ولا تُرفع لأي خادم.
 import { useSyncExternalStore } from 'react'
+import { STORAGE_KEY as KEY } from './storageKey'
 
 export type ThemeMode = 'auto' | 'light' | 'dark'
 export type FastStatus = '' | 'none' | 'mustahab' | 'qada' | 'na'
@@ -66,7 +67,6 @@ export type AppState = {
   installDismissed: boolean
 }
 
-const KEY = 'rafeeq-rajab:v1'
 
 /**
  * رقم «جلسة» التطبيق: رفعه يُخرج كل المستخدمين (ما عدا الأدمن) إلى شاشة تسجيل الاسم مرة واحدة.
