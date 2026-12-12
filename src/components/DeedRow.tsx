@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { Deed } from '../data/deeds'
 import { CONTENT } from '../data/content'
 import { setFast, updateDay, useAppState, type FastStatus } from '../lib/store'
 import { Checkbox, Sheet, Stepper, inputClass } from './ui'
+import { Tasbih } from './Tasbih'
 import { toArabicDigits } from '../lib/hijri'
 import { counterTarget, qadaDone } from '../lib/progress'
 
@@ -20,6 +21,8 @@ export function DeedRow({ deed, day }: { deed: Deed; day: number }) {
   const qadaTotal = useAppState((s) => (deed.id === 'qada' ? qadaDone(s) : 0))
   const qadaOwed = settings.qadaOwed
   const [info, setInfo] = useState(false)
+  const [tasbih, setTasbih] = useState(false)
+  const closeTasbih = useCallback(() => setTasbih(false), [])
 
   const setValue = (v: boolean | boolean[] | number) =>
     updateDay(day, (d) => ({ ...d, values: { ...d.values, [deed.id]: v } }))
@@ -96,13 +99,22 @@ export function DeedRow({ deed, day }: { deed: Deed; day: number }) {
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <Stepper value={typeof value === 'number' ? value : 0} onChange={setValue} />
           {target >= 30 && (
-            <button
-              type="button"
-              onClick={() => setValue((typeof value === 'number' ? value : 0) + 10)}
-              className="h-8 rounded-lg border border-line bg-surface-2 px-3 text-sm font-semibold active:scale-95"
-            >
-              +١٠
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setValue((typeof value === 'number' ? value : 0) + 10)}
+                className="h-8 rounded-lg border border-line bg-surface-2 px-3 text-sm font-semibold active:scale-95"
+              >
+                +١٠
+              </button>
+              <button
+                type="button"
+                onClick={() => setTasbih(true)}
+                className="h-8 rounded-lg bg-accent px-3 text-sm font-semibold text-accent-ink active:scale-95"
+              >
+                📿 المسبحة
+              </button>
+            </>
           )}
           {deed.id === 'quran' && (
             <button
@@ -166,6 +178,17 @@ export function DeedRow({ deed, day }: { deed: Deed; day: number }) {
           placeholder={deed.note.placeholder}
           value={note}
           onChange={(e) => setNote(e.target.value)}
+        />
+      )}
+
+      {tasbih && k.type === 'counter' && (
+        <Tasbih
+          title={deed.title}
+          dhikr={deed.hint?.replace(/[«»]/g, '')}
+          value={typeof value === 'number' ? value : 0}
+          target={target}
+          onChange={setValue}
+          onClose={closeTasbih}
         />
       )}
 
