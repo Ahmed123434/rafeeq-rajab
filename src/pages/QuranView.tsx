@@ -5,6 +5,7 @@ import { clampDay, toArabicDigits } from '../lib/hijri'
 import { useToday } from '../lib/hooks'
 import { QURAN_PAGES, loadPage, loadSurahs, splitBasmala, type Ayah, type Surah } from '../lib/quran'
 import { setState, useAppState } from '../lib/store'
+import { normalizeAr } from '../lib/arabic'
 
 export function QuranView() {
   const page = useAppState((s) => s.quranPage)
@@ -18,6 +19,11 @@ export function QuranView() {
   const [error, setError] = useState(false)
   const [surahs, setSurahs] = useState<Surah[]>([])
   const [index, setIndex] = useState(false)
+  const [surahQuery, setSurahQuery] = useState('')
+  const sq = normalizeAr(surahQuery).replace(/^سوره\s*/, '')
+  const shownSurahs = sq
+    ? surahs.filter((s) => normalizeAr(s.name).includes(sq) || String(s.number) === sq.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))))
+    : surahs
 
   const go = (p: number) => {
     setState((s) => ({ ...s, quranPage: Math.min(QURAN_PAGES, Math.max(1, p)) }))
@@ -123,9 +129,17 @@ export function QuranView() {
 
       <Sheet open={index} onClose={() => setIndex(false)} title="فهرس السور">
         <PageJump onGo={(p) => (go(p), setIndex(false))} />
+        <input
+          type="search"
+          className={`${inputClass} mb-2`}
+          placeholder="ابحث عن سورة بالاسم أو الرقم…"
+          value={surahQuery}
+          onChange={(e) => setSurahQuery(e.target.value)}
+          aria-label="بحث عن سورة"
+        />
         {!surahs.length && <p className="py-6 text-center text-muted">جارٍ تحميل الفهرس…</p>}
         <ul className="divide-y divide-line">
-          {surahs.map((s) => (
+          {shownSurahs.map((s) => (
             <li key={s.number}>
               <button
                 className="flex w-full items-center justify-between gap-3 py-2.5 text-start"

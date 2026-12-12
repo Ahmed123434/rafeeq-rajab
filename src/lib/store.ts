@@ -65,6 +65,8 @@ export type AppState = {
   sessionEpoch: number
   /** أُغلقت بطاقة «ثبّت التطبيق» في الصفحة الرئيسية */
   installDismissed: boolean
+  /** معرّفات الأدعية المفضّلة في المكتبة */
+  favorites: string[]
 }
 
 
@@ -101,6 +103,7 @@ const initial: AppState = {
   quranRead: {},
   sessionEpoch: SESSION_EPOCH,
   installDismissed: false,
+  favorites: [],
 }
 
 function load(): AppState {
