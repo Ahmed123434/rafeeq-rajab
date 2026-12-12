@@ -83,6 +83,22 @@ export async function recoverIdentity(code: string): Promise<{ identity: Identit
   return { identity: { profileId, recoveryCode }, nickname: data.nickname ?? '', days: data.days ?? {} }
 }
 
+/**
+ * هل ما زال حساب هذا الجهاز موجوداً على الخادم؟
+ * 'ok' موجود | 'relinked' أُعيد ربط الجهاز برمزه | 'deleted' حُذف رمز الاسترجاع (حُذف الحساب)
+ */
+export async function checkAccount(identity: Identity): Promise<'ok' | 'relinked' | 'deleted'> {
+  const uid = await ensureUid()
+  const { db } = fb()
+  const member = await getDoc(doc(db, 'members', uid))
+  if (member.exists() && member.data().profileId === identity.profileId) return 'ok'
+  // ربما تغيّرت الهوية المجهولة للجهاز (مسح بيانات المتصفح جزئياً): نعيد الربط إن كان الرمز موجوداً
+  const key = await getDoc(doc(db, 'keys', identity.recoveryCode))
+  if (!key.exists()) return 'deleted'
+  await setDoc(doc(db, 'members', uid), { profileId: identity.profileId, code: identity.recoveryCode })
+  return 'relinked'
+}
+
 /** رفع الاسم المستعار + نسب الإنجاز اليومية فقط */
 export async function pushScores(profileId: string, nickname: string, days: Record<string, number>) {
   await ensureUid()
@@ -133,6 +149,8 @@ export async function deleteAccount(identity: Identity) {
   batch.delete(doc(db, 'push', uid))
   batch.delete(doc(db, 'members', uid))
   await batch.commit()
+  // وأخيراً الهوية المجهولة نفسها (تختفي من قائمة Authentication)
+  await getAuth(fb().app).currentUser?.delete().catch(() => {})
 }
 
 export type PushPrefs = {

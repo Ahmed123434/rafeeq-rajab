@@ -1,8 +1,25 @@
 import { useEffect, useRef } from 'react'
-import { firebaseConfigured, pushScores } from './firebase'
+import { checkAccount, firebaseConfigured, pushScores } from './firebase'
 import { dayProgress } from './progress'
 import { RAJAB_DAYS } from './hijri'
-import { useAppState, type AppState } from './store'
+import { getState, setState, useAppState, type AppState } from './store'
+
+/**
+ * عند فتح التطبيق: إن حُذف حساب هذا الجهاز من الخادم (من الأدمن أو من لوحة Firebase)
+ * نعيده لشاشة البداية لاختيار اسم من جديد. الأعمال واليوميات تبقى على الجهاز.
+ * لا نفعل شيئاً عند انقطاع الإنترنت أو أي خطأ — فقط عند تأكّد الحذف.
+ */
+export function useAccountCheck() {
+  useEffect(() => {
+    const identity = getState().identity
+    if (!firebaseConfigured || !identity) return
+    checkAccount(identity)
+      .then((status) => {
+        if (status === 'deleted') setState((s) => ({ ...s, identity: null, onboarded: false }))
+      })
+      .catch(() => {})
+  }, [])
+}
 
 export function scoresMap(s: AppState): Record<string, number> {
   const out: Record<string, number> = {}

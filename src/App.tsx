@@ -11,13 +11,14 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 import { clampDay } from './lib/hijri'
 import { useThemeSync, useToday } from './lib/hooks'
 import { useAppState } from './lib/store'
-import { useLeaderboardSync } from './lib/sync'
+import { useAccountCheck, useLeaderboardSync } from './lib/sync'
 
 type Tab = 'day' | 'month' | 'library' | 'fasting' | 'board' | 'settings'
 
 export default function App() {
   useThemeSync()
   useLeaderboardSync()
+  useAccountCheck()
   const onboarded = useAppState((s) => s.onboarded)
   const { today } = useToday()
   const [tab, setTab] = useState<Tab>('day')
