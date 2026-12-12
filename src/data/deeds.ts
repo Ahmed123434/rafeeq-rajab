@@ -3,8 +3,11 @@
 export type DeedKind =
   | { type: 'check' }
   | { type: 'multi'; parts: string[] } // عدة خانات منفصلة (مثل الصلوات الخمس)
-  | { type: 'counter'; unit: string; target: 'quran' | number } // كمّي بهدف
+  | { type: 'counter'; unit: string; target: number | TargetSetting } // كمّي بهدف (رقم ثابت أو من الإعدادات)
   | { type: 'fast' } // يقرأ ويكتب في جدول الصيام
+
+/** أهداف عددية يحدّدها المستخدم من الإعدادات */
+export type TargetSetting = 'quranTarget' | 'tahlilTarget' | 'salawatTarget' | 'qadaTarget'
 
 export type Deed = {
   id: string
@@ -29,7 +32,7 @@ export const GENERAL_DEEDS: Deed[] = [
   {
     id: 'quran',
     title: 'ورد من القرآن',
-    kind: { type: 'counter', unit: 'صفحة', target: 'quran' },
+    kind: { type: 'counter', unit: 'صفحة', target: 'quranTarget' },
   },
   {
     id: 'istighfar',
@@ -38,16 +41,34 @@ export const GENERAL_DEEDS: Deed[] = [
     kind: { type: 'multi', parts: ['صباحاً', 'مساءً'] },
   },
   {
-    id: 'salawat',
-    title: 'التهليل والصلاة على النبي وآله كثيراً',
-    hint: '«اللهم صلّ على محمد وآل محمد»',
+    id: 'tahlil',
+    title: 'التهليل',
+    hint: '«لا إله إلّا الله»',
+    kind: { type: 'counter', unit: 'مرة', target: 'tahlilTarget' },
+  },
+  {
+    id: 'salawat-count',
+    title: 'الصلاة على محمد وآل محمد',
+    hint: '«اللهمّ صلّ على محمّدٍ وآلِ محمّد»',
+    kind: { type: 'counter', unit: 'مرة', target: 'salawatTarget' },
+  },
+  {
+    id: 'salat-layl',
+    title: 'صلاة الليل',
+    hint: 'إحدى عشرة ركعة: ثمانٍ نافلة الليل، وركعتا الشفع، وركعة الوتر',
     kind: { type: 'check' },
   },
   {
-    id: 'night-prayer',
-    title: 'ركعتا صلاة الليل',
-    hint: 'الحمد والكافرون والتوحيد مرة، ثم التهليل',
+    id: 'rajab-two-rakaat',
+    title: 'ركعتا شهر رجب',
+    hint: 'كلّ ليلة ركعتان: الحمد، والكافرون ٣، والتوحيد، ثم التهليل',
     kind: { type: 'check' },
+  },
+  {
+    id: 'qada',
+    title: 'الصلاة الفائتة (القضاء)',
+    hint: 'قضاء صلوات لم تُصلَّ سابقاً',
+    kind: { type: 'counter', unit: 'صلاة', target: 'qadaTarget' },
   },
   {
     id: 'ya-man-arjuhu',

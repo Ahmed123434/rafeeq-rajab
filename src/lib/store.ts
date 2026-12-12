@@ -14,6 +14,12 @@ export type Settings = {
   reminderTime: string
   nightAlerts: boolean
   quranTarget: number
+  tahlilTarget: number
+  salawatTarget: number
+  /** الهدف اليومي لقضاء الصلوات (0 = إخفاء البند) */
+  qadaTarget: number
+  /** مجموع الصلوات الفائتة التي على المستخدم (اختياري، لعرض المتبقي) */
+  qadaOwed: number
   /** تكبير خط القارئ (القرآن والأدعية) */
   readerScale: number
 }
@@ -83,6 +89,10 @@ export const DEFAULT_SETTINGS: Settings = {
   reminderTime: '17:00',
   nightAlerts: true,
   quranTarget: 5,
+  tahlilTarget: 100,
+  salawatTarget: 100,
+  qadaTarget: 5,
+  qadaOwed: 0,
   readerScale: 1,
 }
 

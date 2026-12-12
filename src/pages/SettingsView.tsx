@@ -117,6 +117,20 @@ export function SettingsView() {
             onChange={(e) => updateSettings({ quranTarget: Math.max(1, Number(e.target.value) || 1) })}
           />
         </Row>
+        <NumberRow label="هدف التهليل اليومي (مرة)" value={st.tahlilTarget} min={1} onChange={(v) => updateSettings({ tahlilTarget: v })} />
+        <NumberRow label="هدف الصلاة على محمد وآله (مرة)" value={st.salawatTarget} min={1} onChange={(v) => updateSettings({ salawatTarget: v })} />
+        <NumberRow
+          label="هدف قضاء الصلوات اليومي (٠ = إخفاء)"
+          value={st.qadaTarget}
+          min={0}
+          onChange={(v) => updateSettings({ qadaTarget: v })}
+        />
+        <NumberRow
+          label="مجموع الصلوات الفائتة عليّ (اختياري)"
+          value={st.qadaOwed}
+          min={0}
+          onChange={(v) => updateSettings({ qadaOwed: v })}
+        />
         <div className="flex flex-wrap gap-2">
           <button className={ghostButtonClass} onClick={() => setSheet('goals')}>
             أهدافي الشخصية
@@ -176,6 +190,21 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
       <span className="text-sm">{label}</span>
       {children}
     </label>
+  )
+}
+
+function NumberRow({ label, value, min, onChange }: { label: string; value: number; min: number; onChange: (v: number) => void }) {
+  return (
+    <Row label={label}>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={min}
+        className={`${inputClass} w-24 text-center`}
+        value={value}
+        onChange={(e) => onChange(Math.max(min, Math.floor(Number(e.target.value)) || min))}
+      />
+    </Row>
   )
 }
 

@@ -1,5 +1,5 @@
-import { GENERAL_DEEDS, specialDeedsFor, type Deed } from '../data/deeds'
-import type { AppState, CustomDeed, DayLog } from './store'
+import { GENERAL_DEEDS, specialDeedsFor, type Deed, type DeedKind } from '../data/deeds'
+import type { AppState, CustomDeed, DayLog, Settings } from './store'
 import { RAJAB_DAYS } from './hijri'
 
 function customToDeed(c: CustomDeed): Deed {
@@ -14,9 +14,20 @@ export function customDeedsFor(day: number, customs: CustomDeed[]): Deed[] {
   return customs.filter((c) => c.days === 'all' || c.days.includes(day)).map(customToDeed)
 }
 
-/** كل بنود اليوم: العامة + الخاصة + المخصصة */
-export function deedsFor(day: number, customs: CustomDeed[]) {
-  return { general: GENERAL_DEEDS, special: specialDeedsFor(day), custom: customDeedsFor(day, customs) }
+/** هدف البند الكمّي: رقم ثابت أو قيمة من الإعدادات */
+export function counterTarget(kind: Extract<DeedKind, { type: 'counter' }>, settings: Settings) {
+  return typeof kind.target === 'number' ? kind.target : settings[kind.target]
+}
+
+/** كل بنود اليوم: العامة + الخاصة + المخصصة (يُخفى القضاء إن كان هدفه ٠) */
+export function deedsFor(day: number, customs: CustomDeed[], settings: Settings) {
+  const general = GENERAL_DEEDS.filter((d) => !(d.id === 'qada' && settings.qadaTarget <= 0))
+  return { general, special: specialDeedsFor(day), custom: customDeedsFor(day, customs) }
+}
+
+/** مجموع الصلوات المقضية في كل الأيام */
+export function qadaDone(s: AppState) {
+  return Object.values(s.days).reduce((n, d) => n + (typeof d.values.qada === 'number' ? d.values.qada : 0), 0)
 }
 
 /** نسبة إنجاز بند واحد بين 0 و 1 */
@@ -30,7 +41,7 @@ export function deedScore(deed: Deed, log: DayLog | undefined, s: AppState, day:
       return arr.filter(Boolean).length / deed.kind.parts.length
     }
     case 'counter': {
-      const target = deed.kind.target === 'quran' ? s.settings.quranTarget : deed.kind.target
+      const target = counterTarget(deed.kind, s.settings)
       const n = typeof v === 'number' ? v : 0
       return target > 0 ? Math.min(1, n / target) : n > 0 ? 1 : 0
     }
@@ -44,7 +55,7 @@ export function deedScore(deed: Deed, log: DayLog | undefined, s: AppState, day:
 export type DayProgress = { percent: number; done: number; total: number }
 
 export function dayProgress(day: number, s: AppState): DayProgress {
-  const { general, special, custom } = deedsFor(day, s.customDeeds)
+  const { general, special, custom } = deedsFor(day, s.customDeeds, s.settings)
   const all = [...general, ...special, ...custom]
   const log = s.days[day]
   let sum = 0

@@ -9,7 +9,7 @@ import { toArabicDigits } from '../lib/hijri'
 export function RewardsCard({ day }: { day: number }) {
   const s = useAppState((x) => x)
   const [open, setOpen] = useState(false)
-  const { general, special } = deedsFor(day, s.customDeeds)
+  const { general, special } = deedsFor(day, s.customDeeds, s.settings)
   const earned = [...special, ...general]
     .filter((d) => deedScore(d, s.days[day], s, day) > 0 && CONTENT[d.id]?.rewards?.length)
     .map((d) => ({ deed: d, rewards: CONTENT[d.id].rewards! }))

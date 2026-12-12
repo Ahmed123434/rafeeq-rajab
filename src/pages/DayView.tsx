@@ -28,7 +28,7 @@ export function DayView({ day, onDay }: { day: number; onDay: (d: number) => voi
   const offset = s.settings.offset
   const greg = gregorianOf(day, offset)
   const progress = dayProgress(day, s)
-  const { general, special, custom } = deedsFor(day, s.customDeeds)
+  const { general, special, custom } = deedsFor(day, s.customDeeds, s.settings)
   const isToday = day === clampDay(today)
   const outside = today < 1 ? 'before' : today > RAJAB_DAYS ? 'after' : null
 

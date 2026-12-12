@@ -4,6 +4,7 @@ import { CONTENT } from '../data/content'
 import { setFast, updateDay, useAppState, type FastStatus } from '../lib/store'
 import { Checkbox, Sheet, Stepper, inputClass } from './ui'
 import { toArabicDigits } from '../lib/hijri'
+import { counterTarget, qadaDone } from '../lib/progress'
 
 const FAST_OPTIONS: { value: FastStatus; label: string }[] = [
   { value: 'mustahab', label: 'صمت (مستحب)' },
@@ -15,7 +16,9 @@ export function DeedRow({ deed, day }: { deed: Deed; day: number }) {
   const value = useAppState((s) => s.days[day]?.values[deed.id])
   const note = useAppState((s) => s.days[day]?.notes[deed.id] ?? '')
   const fastStatus = useAppState((s) => s.fasting[day]?.status ?? '')
-  const quranTarget = useAppState((s) => s.settings.quranTarget)
+  const settings = useAppState((s) => s.settings)
+  const qadaTotal = useAppState((s) => (deed.id === 'qada' ? qadaDone(s) : 0))
+  const qadaOwed = settings.qadaOwed
   const [info, setInfo] = useState(false)
 
   const setValue = (v: boolean | boolean[] | number) =>
@@ -23,6 +26,7 @@ export function DeedRow({ deed, day }: { deed: Deed; day: number }) {
   const setNote = (v: string) => updateDay(day, (d) => ({ ...d, notes: { ...d.notes, [deed.id]: v } }))
 
   const k = deed.kind
+  const target = k.type === 'counter' ? counterTarget(k, settings) : 0
   const checked =
     k.type === 'check'
       ? value === true
@@ -89,8 +93,17 @@ export function DeedRow({ deed, day }: { deed: Deed; day: number }) {
       )}
 
       {k.type === 'counter' && (
-        <div className="mt-3 flex items-center justify-between gap-3">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <Stepper value={typeof value === 'number' ? value : 0} onChange={setValue} />
+          {target >= 30 && (
+            <button
+              type="button"
+              onClick={() => setValue((typeof value === 'number' ? value : 0) + 10)}
+              className="h-8 rounded-lg border border-line bg-surface-2 px-3 text-sm font-semibold active:scale-95"
+            >
+              +١٠
+            </button>
+          )}
           {deed.id === 'quran' && (
             <button
               type="button"
@@ -101,8 +114,14 @@ export function DeedRow({ deed, day }: { deed: Deed; day: number }) {
             </button>
           )}
           <span className="text-sm text-muted">
-            الهدف: {toArabicDigits(k.target === 'quran' ? quranTarget : k.target)} {k.unit}
+            الهدف: {toArabicDigits(target)} {k.unit}
           </span>
+        </div>
+      )}
+      {deed.id === 'qada' && qadaOwed > 0 && (
+        <div className="mt-2 text-sm text-muted">
+          تبقّى عليك: <b className="text-ink">{toArabicDigits(Math.max(0, qadaOwed - qadaTotal))}</b> صلاة من أصل{' '}
+          {toArabicDigits(qadaOwed)}
         </div>
       )}
 
