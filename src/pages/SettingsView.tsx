@@ -1,11 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { GoalsEditor } from '../components/GoalsEditor'
-import { NotificationSetup } from '../components/NotificationSetup'
 import { RecoverForm, RecoveryCodeBox } from '../components/Recovery'
 import { Card, SectionTitle, Sheet, buttonClass, ghostButtonClass, inputClass } from '../components/ui'
 import { createIdentity, deleteAccount, firebaseConfigured } from '../lib/firebase'
 import { RAJAB_DAYS, formatGregorian, gregorianOf, toArabicDigits } from '../lib/hijri'
-import { syncPushPrefs } from '../lib/notify'
 import { getState, replaceState, setState, updateSettings, useAppState, type AppState, type CustomDeed, type ThemeMode } from '../lib/store'
 
 export function SettingsView() {
@@ -51,7 +49,7 @@ export function SettingsView() {
       <SectionTitle>الوقت والتاريخ</SectionTitle>
       <Card className="space-y-3">
         <Row label="بداية اليوم الهجري (الغروب تقريباً)">
-          <input type="time" className={`${inputClass} w-32`} value={st.sunset} onChange={(e) => { updateSettings({ sunset: e.target.value }); syncPushPrefs().catch(() => {}) }} />
+          <input type="time" className={`${inputClass} w-32`} value={st.sunset} onChange={(e) => updateSettings({ sunset: e.target.value })} />
         </Row>
         <p className="text-xs leading-6 text-muted">
           وقت تقريبي ثابت تختاره أنت، وليس حساباً فلكياً دقيقاً للمغرب. بعده يُعتبر اليوم التالي من رجب قد بدأ.
@@ -69,7 +67,7 @@ export function SettingsView() {
             ].map((o) => (
               <button
                 key={o.v}
-                onClick={() => { updateSettings({ offset: o.v }); syncPushPrefs().catch(() => {}) }}
+                onClick={() => updateSettings({ offset: o.v })}
                 className={`rounded-xl border py-2 text-sm ${st.offset === o.v ? 'border-accent bg-accent-soft text-accent' : 'border-line'}`}
               >
                 {o.l}
@@ -101,10 +99,6 @@ export function SettingsView() {
         </div>
       </Card>
 
-      <SectionTitle>الإشعارات</SectionTitle>
-      <Card>
-        <NotificationSetup />
-      </Card>
 
       <SectionTitle>أعمالي</SectionTitle>
       <Card className="space-y-3">
@@ -366,9 +360,7 @@ function exportText() {
 }
 
 function exportBackup() {
-  const { pushToken: _token, ...rest } = getState()
-  void _token
-  download('rafeeq-rajab-backup.json', JSON.stringify(rest, null, 2), 'application/json')
+  download('rafeeq-rajab-backup.json', JSON.stringify(getState(), null, 2), 'application/json')
 }
 
 function importBackup(e: React.ChangeEvent<HTMLInputElement>) {
@@ -380,7 +372,7 @@ function importBackup(e: React.ChangeEvent<HTMLInputElement>) {
       const data = JSON.parse(txt) as AppState
       if (!data || typeof data !== 'object' || !('days' in data)) throw new Error()
       if (!confirm('سيستبدل هذا كل بيانات التطبيق على هذا الجهاز بمحتوى الملف. متابعة؟')) return
-      replaceState({ ...data, pushToken: getState().pushToken, onboarded: true })
+      replaceState({ ...data, onboarded: true })
       alert('تم الاستيراد ✓')
     } catch {
       alert('الملف غير صالح')

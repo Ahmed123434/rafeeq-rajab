@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { GoalsEditor } from '../components/GoalsEditor'
-import { NotificationSetup } from '../components/NotificationSetup'
 import { RecoveryCodeBox, RecoverForm } from '../components/Recovery'
 import { Card, buttonClass, ghostButtonClass, inputClass } from '../components/ui'
 import { createIdentity, firebaseConfigured } from '../lib/firebase'
 import { setState, updateSettings, useAppState } from '../lib/store'
 
-type Step = 'name' | 'code' | 'notify' | 'goals'
+type Step = 'name' | 'code' | 'goals'
 
 export function Onboarding() {
   const [step, setStep] = useState<Step>('name')
@@ -18,7 +17,7 @@ export function Onboarding() {
 
   const next = async () => {
     if (step === 'name') {
-      if (!firebaseConfigured) return setStep('notify')
+      if (!firebaseConfigured) return setStep('goals')
       if (identity) return setStep('code')
       setBusy(true)
       setError('')
@@ -30,8 +29,7 @@ export function Onboarding() {
         setError('تعذّر الاتصال الآن — يمكنك المتابعة وإنشاء رمز الاسترجاع لاحقاً من الإعدادات')
       }
       setBusy(false)
-    } else if (step === 'code') setStep('notify')
-    else if (step === 'notify') setStep('goals')
+    } else if (step === 'code') setStep('goals')
     else setState((s) => ({ ...s, onboarded: true }))
   }
 
@@ -69,7 +67,7 @@ export function Onboarding() {
         )}
         {step === 'name' && recovering && (
           <>
-            <RecoverForm onDone={() => (setRecovering(false), setStep('notify'))} />
+            <RecoverForm onDone={() => (setRecovering(false), setStep('goals'))} />
             <button className="text-sm text-muted" onClick={() => setRecovering(false)}>
               رجوع
             </button>
@@ -78,12 +76,6 @@ export function Onboarding() {
 
         {step === 'code' && identity && <RecoveryCodeBox code={identity.recoveryCode} />}
 
-        {step === 'notify' && (
-          <>
-            <div className="font-semibold">التذكير اليومي</div>
-            <NotificationSetup />
-          </>
-        )}
 
         {step === 'goals' && (
           <>
@@ -105,11 +97,11 @@ export function Onboarding() {
             {busy ? 'لحظة…' : step === 'goals' ? 'ابدأ' : step === 'code' ? 'حفظت الرمز، التالي' : 'التالي'}
           </button>
           {step === 'name' && error && (
-            <button className={ghostButtonClass} onClick={() => setStep('notify')}>
+            <button className={ghostButtonClass} onClick={() => setStep('goals')}>
               متابعة بدون اتصال
             </button>
           )}
-          {(step === 'notify' || step === 'goals') && (
+          {step === 'goals' && (
             <button className={ghostButtonClass} onClick={next}>
               تخطٍّ
             </button>

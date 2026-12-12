@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-// Service Worker: العمل بدون إنترنت (precache) + استقبال إشعارات Push من FCM.
+// Service Worker: العمل بدون إنترنت (precache) + تخزين صفحات القرآن.
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
 import { clientsClaim } from 'workbox-core'
@@ -26,40 +26,3 @@ registerRoute(
     ],
   }),
 )
-
-type FcmPayload = {
-  notification?: { title?: string; body?: string }
-  data?: Record<string, string>
-}
-
-self.addEventListener('push', (event) => {
-  let payload: FcmPayload = {}
-  try {
-    payload = event.data?.json() ?? {}
-  } catch {
-    payload = { data: { body: event.data?.text() ?? '' } }
-  }
-  const title = payload.data?.title ?? payload.notification?.title ?? 'رفيق رجب'
-  const body = payload.data?.body ?? payload.notification?.body ?? 'حان وقت تسجيل أعمال اليوم'
-  event.waitUntil(
-    self.registration.showNotification(title, {
-      body,
-      icon: 'icon-192.png',
-      badge: 'icon-192.png',
-      lang: 'ar',
-      dir: 'rtl',
-      tag: payload.data?.tag ?? 'daily',
-    }),
-  )
-})
-
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close()
-  event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
-      const existing = list.find((c) => 'focus' in c)
-      if (existing) return (existing as WindowClient).focus()
-      return self.clients.openWindow(self.registration.scope)
-    }),
-  )
-})

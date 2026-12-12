@@ -10,7 +10,6 @@ function signOut() {
     ...s,
     identity: null,
     onboarded: false,
-    pushToken: null,
     sessionEpoch: SESSION_EPOCH,
     settings: { ...s.settings, nickname: '' },
   }))

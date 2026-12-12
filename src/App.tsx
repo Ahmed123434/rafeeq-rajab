@@ -6,7 +6,6 @@ import { LeaderboardView } from './pages/LeaderboardView'
 import { SettingsView } from './pages/SettingsView'
 import { LibraryView, type LibrarySection } from './pages/LibraryView'
 import { Onboarding } from './pages/Onboarding'
-import { InAppReminder } from './components/InAppReminder'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { clampDay } from './lib/hijri'
 import { useThemeSync, useToday } from './lib/hooks'
@@ -47,7 +46,6 @@ export default function App() {
 
   return (
     <div className="mx-auto min-h-dvh max-w-lg px-4 pb-28">
-      <InAppReminder />
       <ErrorBoundary key={tab}>
         {tab === 'day' && <DayView day={shownDay} onDay={openDay} />}
         {tab === 'month' && <MonthView onOpenDay={openDay} />}

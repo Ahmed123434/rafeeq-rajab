@@ -10,9 +10,6 @@ export type Settings = {
   sunrise: string // نهاية الليل التقريبية (للثيم)
   offset: number // إزاحة بداية رجب: -1 | 0 | 1
   theme: ThemeMode
-  reminderEnabled: boolean
-  reminderTime: string
-  nightAlerts: boolean
   quranTarget: number
   tahlilTarget: number
   salawatTarget: number
@@ -59,10 +56,6 @@ export type AppState = {
   identity: Identity | null
   /** آخر يوم فتح فيه المستخدم التطبيق — لبطاقة ملخص اليوم المنتهي */
   lastSeenDay: number
-  /** رمز FCM لهذا الجهاز إن فُعّلت الإشعارات */
-  pushToken: string | null
-  /** آخر يوم أُغلق فيه تذكير داخل التطبيق */
-  reminderDismissed: string
   /** آخر صفحة مصحف فُتحت */
   quranPage: number
   /** صفحات المصحف المحسوبة في ورد كل يوم (لمنع العدّ مرتين) */
@@ -85,9 +78,6 @@ export const DEFAULT_SETTINGS: Settings = {
   sunrise: '06:00',
   offset: 0,
   theme: 'auto',
-  reminderEnabled: false,
-  reminderTime: '17:00',
-  nightAlerts: true,
   quranTarget: 5,
   tahlilTarget: 100,
   salawatTarget: 100,
@@ -105,8 +95,6 @@ const initial: AppState = {
   goals: { goals: ['', '', ''], habits: [{ text: '', start: '' }] },
   identity: null,
   lastSeenDay: 0,
-  pushToken: null,
-  reminderDismissed: '',
   quranPage: 1,
   quranRead: {},
   sessionEpoch: SESSION_EPOCH,

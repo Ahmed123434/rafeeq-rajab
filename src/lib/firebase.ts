@@ -1,5 +1,5 @@
-// Firebase: هوية مجهولة + الليدربورد + رمز جهاز الإشعارات فقط.
-// لا يُرفع إلى Firestore إلا: الاسم المستعار + نسبة إنجاز كل يوم (+ رمز الإشعارات ووقتها لمن فعّلها).
+// Firebase: هوية مجهولة + الليدربورد فقط.
+// لا يُرفع إلى Firestore إلا: الاسم المستعار + نسبة إنجاز كل يوم.
 import { initializeApp, type FirebaseApp } from 'firebase/app'
 import { getAuth, signInAnonymously } from 'firebase/auth'
 import {
@@ -11,7 +11,6 @@ import {
   serverTimestamp,
   setDoc,
   writeBatch,
-  deleteDoc,
   type Firestore,
 } from 'firebase/firestore'
 
@@ -23,7 +22,6 @@ const config = {
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 }
-export const VAPID_KEY: string | undefined = import.meta.env.VITE_FIREBASE_VAPID_KEY
 
 export const firebaseConfigured = Boolean(config.apiKey && config.projectId)
 
@@ -146,7 +144,7 @@ export async function adminDeleteProfile(profileId: string, nickname: string) {
   await batch.commit()
 }
 
-/** حذف الحساب: الملف من الترتيب + رمز الاسترجاع + ربط الجهاز + اشتراك الإشعارات */
+/** حذف الحساب: الملف من الترتيب + رمز الاسترجاع + ربط الجهاز (+ اشتراك إشعارات قديم إن وُجد) */
 export async function deleteAccount(identity: Identity) {
   const uid = await ensureUid()
   const { db } = fb()
@@ -158,27 +156,4 @@ export async function deleteAccount(identity: Identity) {
   await batch.commit()
   // وأخيراً الهوية المجهولة نفسها (تختفي من قائمة Authentication)
   await getAuth(fb().app).currentUser?.delete().catch(() => {})
-}
-
-export type PushPrefs = {
-  token: string
-  reminderEnabled: boolean
-  reminderTime: string
-  nightAlerts: boolean
-  sunset: string
-  offset: number
-  /** فرق التوقيت عن UTC بالدقائق (مثلاً +180 للبحرين) */
-  tzOffset: number
-}
-
-/** حفظ رمز الإشعارات ووقت التذكير ليُرسل الخادم المجدول التذكير */
-export async function savePushPrefs(prefs: PushPrefs) {
-  const uid = await ensureUid()
-  const { db } = fb()
-  await setDoc(doc(db, 'push', uid), { ...prefs, updatedAt: serverTimestamp() }, { merge: true })
-}
-
-export async function deletePushPrefs() {
-  const uid = await ensureUid()
-  await deleteDoc(doc(fb().db, 'push', uid))
 }
