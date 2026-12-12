@@ -120,12 +120,16 @@ export async function fetchBoard(): Promise<BoardRow[]> {
   return snap.docs.map((d) => ({ id: d.id, nickname: d.data().nickname ?? '', days: d.data().days ?? {} }))
 }
 
-/** هل هذا الملف ضمن قائمة الأدمن (config/admins.profileIds)؟ */
-export async function fetchIsAdmin(profileId: string): Promise<boolean> {
+/** معرّفات ملفات الأدمن (config/admins.profileIds) */
+export async function fetchAdminIds(): Promise<string[]> {
   await ensureUid()
-  const snap = await getDoc(doc(fb().db, 'config', 'admins'))
-  const ids = snap.data()?.profileIds
-  return Array.isArray(ids) && ids.includes(profileId)
+  const ids = (await getDoc(doc(fb().db, 'config', 'admins'))).data()?.profileIds
+  return Array.isArray(ids) ? ids.filter((x): x is string => typeof x === 'string') : []
+}
+
+/** هل هذا الملف ضمن قائمة الأدمن؟ */
+export async function fetchIsAdmin(profileId: string): Promise<boolean> {
+  return (await fetchAdminIds()).includes(profileId)
 }
 
 /** هل حذف الأدمن هذا الملف من الترتيب؟ */

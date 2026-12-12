@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Card } from '../components/ui'
 import {
   adminDeleteProfile,
+  fetchAdminIds,
   fetchBoard,
-  fetchIsAdmin,
   fetchIsBanned,
   firebaseConfigured,
   type BoardRow,
@@ -20,23 +20,24 @@ export function LeaderboardView() {
   const [mode, setMode] = useState<Mode>('today')
   const [rows, setRows] = useState<BoardRow[] | null>(null)
   const [error, setError] = useState('')
-  const [admin, setAdmin] = useState(false)
+  const [adminIds, setAdminIds] = useState<string[]>([])
   const [banned, setBanned] = useState(false)
 
   const load = useCallback(() => {
     setError('')
-    fetchBoard()
-      .then(setRows)
+    // نجلب قائمة الأدمن مع الترتيب حتى لا يظهر اسم الأدمن ولو لحظة
+    Promise.all([fetchBoard(), fetchAdminIds().catch(() => [] as string[])])
+      .then(([board, admins]) => {
+        setAdminIds(admins)
+        setRows(board)
+      })
       .catch(() => setError('تعذّر تحميل الترتيب — تأكد من الاتصال بالإنترنت'))
   }, [])
 
   useEffect(() => {
     if (!firebaseConfigured) return
     load()
-    if (me) {
-      fetchIsAdmin(me).then(setAdmin).catch(() => {})
-      fetchIsBanned(me).then(setBanned).catch(() => {})
-    }
+    if (me) fetchIsBanned(me).then(setBanned).catch(() => {})
   }, [load, me])
 
   const remove = async (r: BoardRow) => {
@@ -60,7 +61,10 @@ export function LeaderboardView() {
   const day = clampDay(today)
   // التراكمي: متوسط كل الأيام من 1 حتى اليوم، والأيام غير المسجّلة = صفر
   const upTo = Math.min(RAJAB_DAYS, Math.max(1, today))
+  const admin = !!me && adminIds.includes(me)
+  // الأدمن مخفي عن الجميع؛ يرى نفسه فقط
   const scored = (rows ?? [])
+    .filter((r) => !adminIds.includes(r.id) || r.id === me)
     .map((r) => {
       let sum = 0
       for (let d = 1; d <= upTo; d++) sum += r.days[String(d)] ?? 0
@@ -105,7 +109,7 @@ export function LeaderboardView() {
               <span className={`w-7 text-center font-semibold ${i < 3 ? 'text-gold' : 'text-muted'}`}>{toArabicDigits(i + 1)}</span>
               <span className="min-w-0 flex-1 truncate">
                 {r.nickname || 'بدون اسم'}
-                {mine && <span className="ms-2 text-xs text-accent">(أنت)</span>}
+                {mine && <span className="ms-2 text-xs text-accent">(أنت{admin ? ' — مخفي عن الآخرين' : ''})</span>}
               </span>
               <span className="font-semibold">{toArabicDigits(r.value)}٪</span>
               {admin && !mine && (
