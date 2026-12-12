@@ -13,15 +13,16 @@ import {
 import { toArabicDigits } from '../lib/hijri'
 import { setState, useAppState } from '../lib/store'
 
-/** صفحة بداية كل جزء في المصحف المدني (٦٠٤ صفحات) */
-const JUZ_START = [1, 22, 42, 62, 82, 102, 122, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582]
+/** صفحة بداية كل حزب (٦٠ حزباً) في المصحف المدني — محسوبة من بيانات alquran.cloud (hizbQuarters) */
+const HIZB_START = [1, 11, 22, 32, 42, 51, 62, 72, 82, 92, 102, 112, 121, 132, 142, 151, 162, 173, 182, 192, 201, 212, 222, 231, 242, 252, 262, 272, 282, 292, 302, 312, 322, 332, 342, 352, 362, 371, 382, 392, 402, 413, 422, 431, 442, 451, 462, 472, 482, 491, 502, 513, 522, 531, 542, 553, 562, 572, 582, 591]
+const PARTS = HIZB_START.length
 
-function openJuz(n: number) {
-  setState((s) => ({ ...s, quranPage: JUZ_START[n - 1] }))
+function openHizb(n: number) {
+  setState((s) => ({ ...s, quranPage: HIZB_START[n - 1] }))
   window.dispatchEvent(new CustomEvent('open-library', { detail: 'quran' }))
 }
 
-/** الختمة الجماعية: كل مستخدم يحجز جزءاً من ٣٠ ويقرؤه */
+/** الختمة الجماعية: كل مستخدم يحجز حزباً من ٦٠ ويقرؤه */
 export function KhatmaView() {
   const identity = useAppState((s) => s.identity)
   const nickname = useAppState((s) => s.settings.nickname)
@@ -73,20 +74,20 @@ export function KhatmaView() {
         <div className="text-xs text-muted">الختمة الجماعية رقم {toArabicDigits(k.round)}</div>
         <div className="font-dua text-xl font-bold text-accent">{k.title}</div>
         <div className="h-2.5 overflow-hidden rounded-full bg-surface">
-          <div className="h-full rounded-full bg-gold" style={{ width: `${(done / 30) * 100}%` }} />
+          <div className="h-full rounded-full bg-gold" style={{ width: `${(done / PARTS) * 100}%` }} />
         </div>
         <div className="text-sm">
-          قُرئ {toArabicDigits(done)} من ٣٠ جزءاً · محجوز {toArabicDigits(reserved - done)}
+          قُرئ {toArabicDigits(done)} من ٦٠ حزباً · محجوز {toArabicDigits(reserved - done)}
         </div>
-        {done === 30 && <div className="font-semibold text-green">تمّت الختمة بحمد الله ✓ تقبّل الله</div>}
+        {done === PARTS && <div className="font-semibold text-green">تمّت الختمة بحمد الله ✓ تقبّل الله</div>}
       </Card>
 
       {!identity && (
         <p className="rounded-xl bg-surface-2 p-3 text-center text-sm">للمشاركة في الختمة تحتاج حساباً في الترتيب (الإعدادات ← الانضمام للترتيب).</p>
       )}
 
-      <div className="grid grid-cols-5 gap-2">
-        {Array.from({ length: 30 }, (_, i) => i + 1).map((n) => {
+      <div className="grid grid-cols-6 gap-1.5">
+        {Array.from({ length: PARTS }, (_, i) => i + 1).map((n) => {
           const p = k.parts[n]
           const isMine = p?.by === identity?.profileId
           const cls = p?.done
@@ -101,7 +102,7 @@ export function KhatmaView() {
               key={n}
               onClick={() => setSelected(n)}
               className={`flex aspect-square flex-col items-center justify-center rounded-xl border text-sm ${cls}`}
-              aria-label={`الجزء ${n}`}
+              aria-label={`الحزب ${n}`}
             >
               <span className="text-base font-semibold">{toArabicDigits(n)}</span>
               <span className="text-[10px] leading-3">{p?.done ? '✓' : p ? (isMine ? 'لك' : 'محجوز') : 'متاح'}</span>
@@ -121,18 +122,18 @@ export function KhatmaView() {
         </button>
       )}
 
-      <Sheet open={selected !== null} onClose={() => setSelected(null)} title={`الجزء ${toArabicDigits(selected ?? 0)}`}>
+      <Sheet open={selected !== null} onClose={() => setSelected(null)} title={`الحزب ${toArabicDigits(selected ?? 0)}`}>
         {selected && (
           <div className="space-y-3">
             {!part && (
               <>
-                <p className="text-sm leading-7">هذا الجزء متاح. احجزه لتقرأه ضمن الختمة {k.title ? `«${k.title}»` : ''}.</p>
+                <p className="text-sm leading-7">هذا الحزب متاح. احجزه لتقرأه ضمن الختمة {k.title ? `«${k.title}»` : ''}.</p>
                 <button
                   className={`${buttonClass} w-full`}
                   disabled={busy || !identity}
-                  onClick={() => act(() => reservePart(k.round, selected, identity!.profileId, nickname || 'مشارك'), 'سبقك أحد إلى هذا الجزء، أو تعذّر الاتصال')}
+                  onClick={() => act(() => reservePart(k.round, selected, identity!.profileId, nickname || 'مشارك'), 'سبقك أحد إلى هذا الحزب، أو تعذّر الاتصال')}
                 >
-                  احجز الجزء {toArabicDigits(selected)}
+                  احجز الحزب {toArabicDigits(selected)}
                 </button>
               </>
             )}
@@ -143,9 +144,9 @@ export function KhatmaView() {
             )}
             {part && mine && (
               <>
-                <p className="text-center text-sm">{part.done ? 'قرأت هذا الجزء ✓ تقبّل الله' : 'هذا جزؤك — اقرأه ثم علّمه مقروءاً'}</p>
-                <button className={`${ghostButtonClass} w-full`} onClick={() => openJuz(selected)}>
-                  📖 افتح الجزء في المصحف (ص {toArabicDigits(JUZ_START[selected - 1])})
+                <p className="text-center text-sm">{part.done ? 'قرأت هذا الحزب ✓ تقبّل الله' : 'هذا حزبك — اقرأه ثم علّمه مقروءاً'}</p>
+                <button className={`${ghostButtonClass} w-full`} onClick={() => openHizb(selected)}>
+                  📖 افتح الحزب في المصحف (ص {toArabicDigits(HIZB_START[selected - 1])})
                 </button>
                 <button
                   className={`${buttonClass} w-full`}
