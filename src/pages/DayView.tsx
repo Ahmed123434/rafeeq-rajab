@@ -79,6 +79,20 @@ export function DayView({ day, onDay }: { day: number; onDay: (d: number) => voi
 
       {isToday && <PrayerTimesCard now={now} />}
 
+      {isToday && (
+        <button
+          onClick={() => window.dispatchEvent(new Event('open-khatma'))}
+          className="flex w-full items-center gap-3 rounded-2xl border border-green bg-green-soft px-4 py-3 text-start"
+        >
+          <span className="text-2xl">📖</span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-green">الختمة الجماعية</span>
+            <span className="block text-xs leading-5 text-muted">شارك بحزب واحد (نحو ١٠ صفحات) لنختم القرآن معاً</span>
+          </span>
+          <span className="text-green">←</span>
+        </button>
+      )}
+
       {isToday && <EndedDaySummary today={clampDay(today)} />}
 
       {OCCASIONS[day] && (

@@ -10,7 +10,6 @@ import { normalizeAr } from '../lib/arabic'
 import { toArabicDigits } from '../lib/hijri'
 import { setState, useAppState } from '../lib/store'
 import { QuranView } from './QuranView'
-import { KhatmaView } from './KhatmaView'
 
 const ALL: Dua[] = [...DUAS, ...BOOKLET_SPECIAL, ...MORE_DUAS, ...WIKISHIA_DUAS, ...ZIYARAT]
 // نصوص مطبّعة مسبقاً للبحث (العنوان أولاً ثم النص)
@@ -20,7 +19,7 @@ const INDEX = ALL.map((d) => ({
   body: normalizeAr(d.text),
 }))
 
-export type LibrarySection = 'quran' | 'duas' | 'khatma'
+export type LibrarySection = 'quran' | 'duas'
 
 function toggleFavorite(id: string) {
   setState((s) => ({
@@ -37,20 +36,19 @@ export function LibraryView({ section, onSection }: { section: LibrarySection; o
   return (
     <div className="pt-4">
       {!open && (
-        <div className="mb-3 grid grid-cols-3 gap-1 rounded-2xl bg-surface-2 p-1">
-          {(['quran', 'duas', 'khatma'] as LibrarySection[]).map((s) => (
+        <div className="mb-3 grid grid-cols-2 gap-1 rounded-2xl bg-surface-2 p-1">
+          {(['quran', 'duas'] as LibrarySection[]).map((s) => (
             <button
               key={s}
               onClick={() => onSection(s)}
               className={`rounded-xl py-2 text-sm font-semibold ${section === s ? 'bg-surface text-accent shadow-sm' : 'text-muted'}`}
             >
-              {s === 'quran' ? 'القرآن' : s === 'duas' ? 'الأدعية' : 'الختمة'}
+              {s === 'quran' ? 'القرآن الكريم' : 'الأدعية والزيارات'}
             </button>
           ))}
         </div>
       )}
       {section === 'quran' && <QuranView />}
-      {section === 'khatma' && <KhatmaView />}
       {section === 'duas' && (open ? <DuaReader dua={open} onBack={() => setOpenId(null)} /> : <DuaList onOpen={setOpenId} />)}
     </div>
   )
