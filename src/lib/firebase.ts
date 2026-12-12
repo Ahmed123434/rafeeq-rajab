@@ -91,7 +91,14 @@ export async function checkAccount(identity: Identity): Promise<'ok' | 'relinked
   const uid = await ensureUid()
   const { db } = fb()
   const member = await getDoc(doc(db, 'members', uid))
-  if (member.exists() && member.data().profileId === identity.profileId) return 'ok'
+  if (member.exists() && member.data().profileId === identity.profileId) {
+    // الملف يُنشأ مع الحساب دائماً؛ فغيابه أو حظره يعني أن الأدمن (أو لوحة Firebase) حذفه
+    const [profile, banned] = await Promise.all([
+      getDoc(doc(db, 'profiles', identity.profileId)),
+      getDoc(doc(db, 'banned', identity.profileId)),
+    ])
+    return profile.exists() && !banned.exists() ? 'ok' : 'deleted'
+  }
   // ربما تغيّرت الهوية المجهولة للجهاز (مسح بيانات المتصفح جزئياً): نعيد الربط إن كان الرمز موجوداً
   const key = await getDoc(doc(db, 'keys', identity.recoveryCode))
   if (!key.exists()) return 'deleted'

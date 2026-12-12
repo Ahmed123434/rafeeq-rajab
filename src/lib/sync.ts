@@ -11,13 +11,26 @@ import { getState, setState, useAppState, type AppState } from './store'
  */
 export function useAccountCheck() {
   useEffect(() => {
-    const identity = getState().identity
-    if (!firebaseConfigured || !identity) return
-    checkAccount(identity)
-      .then((status) => {
-        if (status === 'deleted') setState((s) => ({ ...s, identity: null, onboarded: false }))
-      })
-      .catch(() => {})
+    if (!firebaseConfigured) return
+    const check = () => {
+      const identity = getState().identity
+      if (!identity || document.visibilityState !== 'visible') return
+      checkAccount(identity)
+        .then((status) => {
+          if (status !== 'deleted' || getState().identity?.profileId !== identity.profileId) return
+          // خروج من الحساب: شاشة تسجيل الاسم من جديد
+          setState((s) => ({ ...s, identity: null, onboarded: false, settings: { ...s.settings, nickname: '' } }))
+        })
+        .catch(() => {})
+    }
+    check()
+    // وعند العودة للتطبيق، وكل ٥ دقائق أثناء فتحه
+    document.addEventListener('visibilitychange', check)
+    const id = setInterval(check, 5 * 60_000)
+    return () => {
+      document.removeEventListener('visibilitychange', check)
+      clearInterval(id)
+    }
   }, [])
 }
 
