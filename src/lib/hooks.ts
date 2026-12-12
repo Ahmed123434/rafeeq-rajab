@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAppState } from './store'
 import { hijriDayAt, isNight } from './hijri'
+import { hhmm, timesFor } from './prayer'
 
 /** الوقت الحالي، يتحدّث كل 30 ثانية وعند العودة للتطبيق */
 export function useNow() {
@@ -17,17 +18,30 @@ export function useNow() {
   return now
 }
 
-/** رقم يوم رجب الحالي حسب وقت الغروب والإزاحة */
+/**
+ * وقت المغرب والشروق المعتمدان: من موقع المستخدم إن حدّده (المغرب الحقيقي)،
+ * وإلا الوقت التقريبي الثابت من الإعدادات.
+ */
+export function useSunTimes(now: Date) {
+  const { sunset, sunrise, location } = useAppState((s) => s.settings)
+  if (!location) return { sunset, sunrise }
+  const t = timesFor(location, now)
+  return { sunset: hhmm(t.maghrib), sunrise: hhmm(t.sunrise) }
+}
+
+/** رقم يوم رجب الحالي حسب وقت المغرب والإزاحة */
 export function useToday() {
   const now = useNow()
-  const { sunset, offset } = useAppState((s) => s.settings)
+  const offset = useAppState((s) => s.settings.offset)
+  const { sunset } = useSunTimes(now)
   return { now, today: hijriDayAt(now, sunset, offset) }
 }
 
 /** يطبّق الثيم على <html> حسب الإعداد والوقت */
 export function useThemeSync() {
   const now = useNow()
-  const { theme, sunset, sunrise } = useAppState((s) => s.settings)
+  const theme = useAppState((s) => s.settings.theme)
+  const { sunset, sunrise } = useSunTimes(now)
   const resolved = theme === 'auto' ? (isNight(now, sunset, sunrise) ? 'dark' : 'light') : theme
   useEffect(() => {
     document.documentElement.dataset.theme = resolved

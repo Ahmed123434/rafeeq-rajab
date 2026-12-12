@@ -14,7 +14,8 @@ import {
   toArabicDigits,
   weekdayName,
 } from '../lib/hijri'
-import { useToday } from '../lib/hooks'
+import { useSunTimes, useToday } from '../lib/hooks'
+import { PrayerTimesCard } from '../components/PrayerTimes'
 import { dayProgress, deedsFor, fastedOn } from '../lib/progress'
 import { getState, setState, updateDay, useAppState } from '../lib/store'
 
@@ -34,7 +35,8 @@ export function DayView({ day, onDay }: { day: number; onDay: (d: number) => voi
   const outside = today < 1 ? 'before' : today > RAJAB_DAYS ? 'after' : null
 
   // ليلة اليوم N تبدأ عند غروب اليوم السابق؛ فإن كنا في نهار اليوم N فقد مضت ليلته
-  const night = isNight(now, s.settings.sunset, s.settings.sunrise)
+  const sun = useSunTimes(now)
+  const night = isNight(now, sun.sunset, sun.sunrise)
   const nextNight = useMemo(() => {
     return importantNights(firstFridayDay(offset))
       .filter((n) => n.day > today || (n.day === today && night))
@@ -43,7 +45,7 @@ export function DayView({ day, onDay }: { day: number; onDay: (d: number) => voi
 
   const yesterday = clampDay(today) - 1
   const showForgot = isToday && yesterday >= 1 && dayProgress(yesterday, s).percent < 100
-  const ramadan = daysToRamadan(now, s.settings.sunset, offset)
+  const ramadan = daysToRamadan(now, sun.sunset, offset)
 
   return (
     <div className="space-y-3">
@@ -74,6 +76,8 @@ export function DayView({ day, onDay }: { day: number; onDay: (d: number) => voi
       )}
 
       {isToday && <InstallCard />}
+
+      {isToday && <PrayerTimesCard now={now} />}
 
       {isToday && <EndedDaySummary today={clampDay(today)} />}
 

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { GoalsEditor } from '../components/GoalsEditor'
 import { InstallButton } from '../components/InstallPrompt'
+import { LocationPicker } from '../components/PrayerTimes'
 import { RecoverForm, RecoveryCodeBox } from '../components/Recovery'
 import { Card, SectionTitle, Sheet, buttonClass, ghostButtonClass, inputClass } from '../components/ui'
 import { createIdentity, deleteAccount, firebaseConfigured } from '../lib/firebase'
@@ -10,7 +11,7 @@ import { getState, replaceState, setState, updateSettings, useAppState, type App
 export function SettingsView() {
   const s = useAppState((x) => x)
   const st = s.settings
-  const [sheet, setSheet] = useState<'goals' | 'code' | 'recover' | 'custom' | null>(null)
+  const [sheet, setSheet] = useState<'goals' | 'code' | 'recover' | 'custom' | 'location' | null>(null)
 
   return (
     <div className="space-y-2 pt-4">
@@ -51,6 +52,12 @@ export function SettingsView() {
 
       <SectionTitle>الوقت والتاريخ</SectionTitle>
       <Card className="space-y-3">
+        <Row label="مدينتي (لأوقات الصلاة والمغرب الحقيقي)">
+          <button className={`${ghostButtonClass} px-3 py-2 text-sm`} onClick={() => setSheet('location')}>
+            {st.location ? `📍 ${st.location.name}` : 'تحديد'}
+          </button>
+        </Row>
+        {st.location && <p className="text-xs leading-6 text-green">يبدأ اليوم الهجري عند المغرب الحقيقي لمدينتك، فالوقتان التاليان لا يُستخدمان.</p>}
         <Row label="بداية اليوم الهجري (الغروب تقريباً)">
           <input type="time" className={`${inputClass} w-32`} value={st.sunset} onChange={(e) => updateSettings({ sunset: e.target.value })} />
         </Row>
@@ -164,6 +171,7 @@ export function SettingsView() {
 
       <p className="py-4 text-center text-xs text-muted">رفيق رجب · بياناتك الشخصية على جهازك فقط</p>
 
+      <LocationPicker open={sheet === 'location'} onClose={() => setSheet(null)} />
       <Sheet open={sheet === 'goals'} onClose={() => setSheet(null)} title="أهدافي في رجب">
         <GoalsEditor />
       </Sheet>

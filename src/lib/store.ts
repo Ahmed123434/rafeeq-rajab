@@ -1,6 +1,7 @@
 // كل بيانات المستخدم الشخصية تُحفظ محلياً فقط (localStorage) ولا تُرفع لأي خادم.
 import { useSyncExternalStore } from 'react'
 import { STORAGE_KEY as KEY } from './storageKey'
+import type { Place } from './prayer'
 
 export type ThemeMode = 'auto' | 'light' | 'dark'
 export type FastStatus = '' | 'none' | 'mustahab' | 'qada' | 'na'
@@ -20,6 +21,8 @@ export type Settings = {
   qadaOwed: number
   /** تكبير خط القارئ (القرآن والأدعية) */
   readerScale: number
+  /** مدينة المستخدم لأوقات الصلاة (محلياً فقط)؛ عند تحديدها يُعتمد المغرب الحقيقي لبدء اليوم */
+  location: Place | null
 }
 
 export type DayLog = {
@@ -88,6 +91,7 @@ export const DEFAULT_SETTINGS: Settings = {
   qadaTarget: 5,
   qadaOwed: 0,
   readerScale: 1,
+  location: null,
 }
 
 const initial: AppState = {

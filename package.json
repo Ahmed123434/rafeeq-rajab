@@ -13,6 +13,7 @@
     "@fontsource/amiri": "^5.3.1",
     "@fontsource/amiri-quran": "^5.3.1",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "adhan": "^4.4.6",
     "firebase": "^11.10.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
