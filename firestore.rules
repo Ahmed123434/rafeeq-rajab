@@ -60,6 +60,36 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    function myProfile() {
+      return get(/databases/$(database)/documents/members/$(request.auth.uid)).data.profileId;
+    }
+
+    // الختمة الجماعية: رقم الختمة الحالية وعنوان الإهداء — يغيّرها الأدمن
+    match /config/khatma {
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['round', 'title'])
+        && request.resource.data.round is int
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 80;
+    }
+
+    // أجزاء الختمة: كل جزء وثيقة؛ يحجزه أوّل من يطلبه، ولا يعدّله أو يلغيه إلا صاحبه (أو الأدمن)
+    match /khatmas/{round}/parts/{n} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['by', 'name', 'done'])
+        && request.resource.data.by == myProfile()
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 24
+        && request.resource.data.done == false;
+      allow update: if signedIn()
+        && resource.data.by == myProfile()
+        && request.resource.data.keys().hasOnly(['by', 'name', 'done'])
+        && request.resource.data.by == resource.data.by
+        && request.resource.data.done is bool;
+      allow delete: if signedIn() && (resource.data.by == myProfile() || isAdmin());
+    }
+
     // إعدادات عامة (قائمة الأدمن) — تُعدّل من لوحة Firebase فقط
     match /config/{doc} {
       allow read: if signedIn();

@@ -11,6 +11,7 @@ import {
   serverTimestamp,
   setDoc,
   writeBatch,
+  deleteDoc,
   type Firestore,
 } from 'firebase/firestore'
 
@@ -132,6 +133,46 @@ export async function fetchBoard(): Promise<BoardRow[]> {
       updatedAt: typeof data.updatedAt?.toMillis === 'function' ? data.updatedAt.toMillis() : null,
     }
   })
+}
+
+// ——— الختمة الجماعية ———
+export type KhatmaPart = { by: string; name: string; done: boolean }
+export type Khatma = { round: number; title: string; parts: Record<number, KhatmaPart> }
+
+export async function fetchKhatma(): Promise<Khatma> {
+  await ensureUid()
+  const { db } = fb()
+  const cfg = (await getDoc(doc(db, 'config', 'khatma'))).data()
+  const round = typeof cfg?.round === 'number' ? cfg.round : 1
+  const title = typeof cfg?.title === 'string' ? cfg.title : 'ختمة شهر رجب'
+  const snap = await getDocs(collection(db, 'khatmas', String(round), 'parts'))
+  const parts: Record<number, KhatmaPart> = {}
+  snap.docs.forEach((d) => (parts[Number(d.id)] = d.data() as KhatmaPart))
+  return { round, title, parts }
+}
+
+const partRef = (round: number, n: number) => doc(fb().db, 'khatmas', String(round), 'parts', String(n))
+
+/** حجز جزء (تفشل القواعد إن سبقك أحد إليه) */
+export async function reservePart(round: number, n: number, profileId: string, name: string) {
+  await ensureUid()
+  await setDoc(partRef(round, n), { by: profileId, name, done: false })
+}
+
+export async function setPartDone(round: number, n: number, part: KhatmaPart, done: boolean) {
+  await ensureUid()
+  await setDoc(partRef(round, n), { ...part, done })
+}
+
+export async function releasePart(round: number, n: number) {
+  await ensureUid()
+  await deleteDoc(partRef(round, n))
+}
+
+/** الأدمن: بدء ختمة جديدة بعنوان إهداء */
+export async function startKhatma(round: number, title: string) {
+  await ensureUid()
+  await setDoc(doc(fb().db, 'config', 'khatma'), { round, title })
 }
 
 /** عدد الحسابات التي حذفها الأدمن (للوحة الأدمن) */
