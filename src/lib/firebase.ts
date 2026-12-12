@@ -111,13 +111,33 @@ export async function pushScores(profileId: string, nickname: string, days: Reco
   await setDoc(doc(db, 'profiles', profileId), { nickname, days, updatedAt: serverTimestamp() })
 }
 
-export type BoardRow = { id: string; nickname: string; days: Record<string, number> }
+export type BoardRow = {
+  id: string
+  nickname: string
+  days: Record<string, number>
+  /** آخر رفع للنسب (ملّي ثانية) — للوحة الأدمن */
+  updatedAt: number | null
+}
 
 export async function fetchBoard(): Promise<BoardRow[]> {
   await ensureUid()
   const { db } = fb()
   const snap = await getDocs(collection(db, 'profiles'))
-  return snap.docs.map((d) => ({ id: d.id, nickname: d.data().nickname ?? '', days: d.data().days ?? {} }))
+  return snap.docs.map((d) => {
+    const data = d.data()
+    return {
+      id: d.id,
+      nickname: data.nickname ?? '',
+      days: data.days ?? {},
+      updatedAt: typeof data.updatedAt?.toMillis === 'function' ? data.updatedAt.toMillis() : null,
+    }
+  })
+}
+
+/** عدد الحسابات التي حذفها الأدمن (للوحة الأدمن) */
+export async function fetchBannedCount(): Promise<number> {
+  await ensureUid()
+  return (await getDocs(collection(fb().db, 'banned'))).size
 }
 
 /** معرّفات ملفات الأدمن (config/admins.profileIds) */

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Card } from '../components/ui'
+import { AdminDashboard } from '../components/AdminDashboard'
 import {
   adminDeleteProfile,
   fetchAdminIds,
@@ -22,6 +23,7 @@ export function LeaderboardView() {
   const [error, setError] = useState('')
   const [adminIds, setAdminIds] = useState<string[]>([])
   const [banned, setBanned] = useState(false)
+  const [dashboard, setDashboard] = useState(false)
 
   const load = useCallback(() => {
     setError('')
@@ -75,7 +77,15 @@ export function LeaderboardView() {
   return (
     <div className="space-y-3 pt-4">
       <h1 className="text-center text-2xl font-semibold">الترتيب</h1>
-      {admin && <p className="text-center text-xs text-accent">وضع الأدمن: يمكنك حذف أي اسم من الترتيب</p>}
+      {admin && (
+        <div className="space-y-1 text-center">
+          <button onClick={() => setDashboard(true)} className="w-full rounded-2xl border border-gold bg-accent-soft px-4 py-2.5 font-semibold text-accent">
+            📊 لوحة الأدمن
+          </button>
+          <p className="text-xs text-accent">وضع الأدمن: يمكنك حذف أي اسم من الترتيب</p>
+          <AdminDashboard open={dashboard} onClose={() => setDashboard(false)} rows={rows ?? []} />
+        </div>
+      )}
       {banned && (
         <Card className="text-center text-sm leading-7">
           أُزيل اسمك من الترتيب. أعمالك ويومياتك ما زالت محفوظة على جهازك كما هي.
