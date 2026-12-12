@@ -61,9 +61,17 @@ export type AppState = {
   quranPage: number
   /** صفحات المصحف المحسوبة في ورد كل يوم (لمنع العدّ مرتين) */
   quranRead: Record<number, number[]>
+  /** آخر SESSION_EPOCH طبّقه هذا الجهاز */
+  sessionEpoch: number
 }
 
 const KEY = 'rafeeq-rajab:v1'
+
+/**
+ * رقم «جلسة» التطبيق: رفعه يُخرج كل المستخدمين (ما عدا الأدمن) إلى شاشة تسجيل الاسم مرة واحدة.
+ * 1 = إعادة ضبط 2026-12-12 بطلب المستخدم.
+ */
+export const SESSION_EPOCH = 1
 
 export const DEFAULT_SETTINGS: Settings = {
   nickname: '',
@@ -91,6 +99,7 @@ const initial: AppState = {
   reminderDismissed: '',
   quranPage: 1,
   quranRead: {},
+  sessionEpoch: SESSION_EPOCH,
 }
 
 function load(): AppState {
@@ -98,7 +107,8 @@ function load(): AppState {
     const raw = localStorage.getItem(KEY)
     if (!raw) return initial
     const parsed = JSON.parse(raw) as Partial<AppState>
-    return { ...initial, ...parsed, settings: { ...DEFAULT_SETTINGS, ...parsed.settings } }
+    // الأجهزة القديمة (قبل هذا الحقل) تُعتبر في الجلسة 0 فتطبّق إعادة الضبط
+    return { ...initial, ...parsed, sessionEpoch: parsed.sessionEpoch ?? 0, settings: { ...DEFAULT_SETTINGS, ...parsed.settings } }
   } catch {
     return initial
   }

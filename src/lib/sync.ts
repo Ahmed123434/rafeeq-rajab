@@ -1,8 +1,20 @@
 import { useEffect, useRef } from 'react'
-import { checkAccount, firebaseConfigured, pushScores } from './firebase'
+import { checkAccount, deleteAccount, fetchIsAdmin, firebaseConfigured, pushScores } from './firebase'
 import { dayProgress } from './progress'
 import { RAJAB_DAYS } from './hijri'
-import { getState, setState, useAppState, type AppState } from './store'
+import { SESSION_EPOCH, getState, setState, useAppState, type AppState } from './store'
+
+/** خروج من الحساب إلى شاشة تسجيل الاسم (تبقى الأعمال واليوميات على الجهاز) */
+function signOut() {
+  setState((s) => ({
+    ...s,
+    identity: null,
+    onboarded: false,
+    pushToken: null,
+    sessionEpoch: SESSION_EPOCH,
+    settings: { ...s.settings, nickname: '' },
+  }))
+}
 
 /**
  * عند فتح التطبيق: إن حُذف حساب هذا الجهاز من الخادم (من الأدمن أو من لوحة Firebase)
@@ -12,18 +24,33 @@ import { getState, setState, useAppState, type AppState } from './store'
 export function useAccountCheck() {
   useEffect(() => {
     if (!firebaseConfigured) return
-    const check = () => {
+    const check = async () => {
+      if (document.visibilityState !== 'visible') return
+      if (getState().sessionEpoch < SESSION_EPOCH) {
+        // إعادة ضبط عامة: الأدمن يبقى، والباقون يُحذف حسابهم ويعودون لشاشة الاسم
+        const id = getState().identity
+        try {
+          if (id && (await fetchIsAdmin(id.profileId))) {
+            setState((s) => ({ ...s, sessionEpoch: SESSION_EPOCH }))
+          } else {
+            if (id) await deleteAccount(id).catch(() => {})
+            signOut()
+            return
+          }
+        } catch {
+          return // بدون إنترنت: نحاول لاحقاً
+        }
+      }
       const identity = getState().identity
-      if (!identity || document.visibilityState !== 'visible') return
+      if (!identity) return
       checkAccount(identity)
         .then((status) => {
           if (status !== 'deleted' || getState().identity?.profileId !== identity.profileId) return
-          // خروج من الحساب: شاشة تسجيل الاسم من جديد
-          setState((s) => ({ ...s, identity: null, onboarded: false, settings: { ...s.settings, nickname: '' } }))
+          signOut()
         })
         .catch(() => {})
     }
-    check()
+    void check()
     // وعند العودة للتطبيق، وكل ٥ دقائق أثناء فتحه
     document.addEventListener('visibilitychange', check)
     const id = setInterval(check, 5 * 60_000)
