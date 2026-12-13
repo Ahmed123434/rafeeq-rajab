@@ -56,9 +56,21 @@ export async function loadPage(page: number): Promise<Ayah[]> {
   const res = await fetch(`${API}/page/${page}/quran-uthmani`)
   if (!res.ok) throw new Error('page')
   const { data } = (await res.json()) as { data: { ayahs: Ayah[] } }
-  // خط مجمع الملك فهد يرسم «الصفر المستدير» (علامة الحرف غير المنطوق، كواو أُولئك) بالرمز U+06E0،
-  // بينما نص Tanzil يستخدم U+06DF الذي يظهر بهذا الخط نقطة سوداء — فنوحّده
-  return data.ayahs.map((a) => ({ ...a, text: a.text.replace(/۟/g, '۠') }))
+  return data.ayahs.map((a) => ({ ...a, text: toKfgqpc(a.text) }))
+}
+
+/**
+ * تحويل ترميز نص Tanzil إلى ترميز خط مجمع الملك فهد (KFGQPC HAFS):
+ * - الصفر المستدير (علامة الحرف غير المنطوق كواو «أُولئك»): U+06DF → U+06E0
+ * - التنوين المتتابع (الإخفاء والإدغام): Tanzil يكتبه تنويناً + ميماً صغيرة (U+06ED)،
+ *   والخط يرسمه برموز خاصة: فتحتان 0657، ضمّتان 065E، كسرتان 0656
+ */
+function toKfgqpc(text: string) {
+  return text
+    .replace(/۟/g, '۠')
+    .replace(/ًۭ/g, 'ٗ')
+    .replace(/ٌۭ/g, 'ٞ')
+    .replace(/ٍۭ/g, 'ٖ')
 }
 
 /** البسملة في أول كل سورة (عدا الفاتحة والتوبة) تأتي ملتصقة بالآية الأولى؛ نفصلها لتُعرض في سطر مستقل */
