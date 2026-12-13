@@ -101,11 +101,15 @@ export function KhatmaView() {
             <button
               key={n}
               onClick={() => setSelected(n)}
-              className={`flex aspect-square flex-col items-center justify-center rounded-xl border text-sm ${cls}`}
-              aria-label={`الحزب ${n}`}
+              className={`flex aspect-square min-w-0 flex-col items-center justify-center rounded-xl border px-0.5 text-sm ${cls}`}
+              aria-label={p ? `الحزب ${n} — ${p.done ? 'قرأه' : 'حجزه'} ${p.name}` : `الحزب ${n} — متاح`}
             >
-              <span className="text-base font-semibold">{toArabicDigits(n)}</span>
-              <span className="text-[10px] leading-3">{p?.done ? '✓' : p ? (isMine ? 'لك' : 'محجوز') : 'متاح'}</span>
+              <span className="text-base font-semibold leading-5">
+                {toArabicDigits(n)}
+                {p?.done && <span className="text-[11px]"> ✓</span>}
+              </span>
+              {/* اسم من حجزه أو قرأه */}
+              <span className="w-full truncate text-center text-[10px] leading-3">{p ? (isMine ? 'أنت' : p.name) : 'متاح'}</span>
             </button>
           )
         })}
@@ -115,6 +119,31 @@ export function KhatmaView() {
         <span>🟫 محجوز</span>
         <span>🟩 قُرئ</span>
       </div>
+
+      {reserved > 0 && (
+        <Card>
+          <div className="mb-2 font-semibold">المشاركون في الختمة</div>
+          <ul className="divide-y divide-line text-sm">
+            {Object.entries(k.parts)
+              .map(([n, p]) => ({ n: Number(n), ...p }))
+              .sort((a, b) => a.n - b.n)
+              .map((p) => {
+                const isMine = p.by === identity?.profileId
+                return (
+                  <li key={p.n} className="flex items-center justify-between gap-2 py-2">
+                    <span className="min-w-0 truncate">
+                      <span className="text-muted">الحزب {toArabicDigits(p.n)}</span> — <b>{p.name}</b>
+                      {isMine && <span className="text-xs text-accent"> (أنت)</span>}
+                    </span>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs ${p.done ? 'bg-green-soft text-green' : 'bg-surface-2 text-muted'}`}>
+                      {p.done ? 'قرأه ✓' : 'محجوز'}
+                    </span>
+                  </li>
+                )
+              })}
+          </ul>
+        </Card>
+      )}
 
       {admin && (
         <button className={`${ghostButtonClass} w-full`} onClick={() => setNewOpen(true)}>
