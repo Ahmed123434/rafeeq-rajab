@@ -56,7 +56,9 @@ export async function loadPage(page: number): Promise<Ayah[]> {
   const res = await fetch(`${API}/page/${page}/quran-uthmani`)
   if (!res.ok) throw new Error('page')
   const { data } = (await res.json()) as { data: { ayahs: Ayah[] } }
-  return data.ayahs
+  // خط مجمع الملك فهد يرسم «الصفر المستدير» (علامة الحرف غير المنطوق، كواو أُولئك) بالرمز U+06E0،
+  // بينما نص Tanzil يستخدم U+06DF الذي يظهر بهذا الخط نقطة سوداء — فنوحّده
+  return data.ayahs.map((a) => ({ ...a, text: a.text.replace(/۟/g, '۠') }))
 }
 
 /** البسملة في أول كل سورة (عدا الفاتحة والتوبة) تأتي ملتصقة بالآية الأولى؛ نفصلها لتُعرض في سطر مستقل */

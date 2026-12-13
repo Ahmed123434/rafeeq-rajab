@@ -5,6 +5,13 @@
 @import '@fontsource/amiri/700.css';
 @import '@fontsource/amiri-quran/arabic-400.css';
 
+/* خط مصحف المدينة: «KFGQPC HAFS Uthmanic Script» من مجمع الملك فهد لطباعة المصحف الشريف (مجاني للاستخدام) */
+@font-face {
+  font-family: 'UthmanicHafs';
+  src: url('/fonts/UthmanicHafs.woff2') format('woff2');
+  font-display: swap;
+}
+
 /* نفس الهوية في الثيمين؛ يختلف السطوع والتباين فقط */
 :root {
   --bg: #f6f0e4;
@@ -53,7 +60,7 @@
   --color-gold: var(--gold);
   --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --font-dua: 'Amiri', 'IBM Plex Sans Arabic', serif;
-  --font-quran: 'Amiri Quran', 'Amiri', serif;
+  --font-quran: 'UthmanicHafs', 'Amiri Quran', 'Amiri', serif;
 }
 
 html,
@@ -86,8 +93,8 @@ body {
 
 .reader-quran {
   font-family: var(--font-quran);
-  font-size: calc(1.6rem * var(--reader-scale, 1));
-  line-height: 2.6;
+  font-size: calc(1.75rem * var(--reader-scale, 1));
+  line-height: 2.3;
   text-align: justify;
   text-align-last: center;
 }
