@@ -15,7 +15,9 @@ export type Settings = {
   quranTarget: number
   tahlilTarget: number
   salawatTarget: number
-  /** الهدف اليومي لقضاء الصلوات (0 = إخفاء البند) */
+  /** إظهار بند الصلوات الفائتة في أعمال اليوم */
+  qadaEnabled: boolean
+  /** الهدف اليومي لقضاء الصلوات */
   qadaTarget: number
   /** مجموع الصلوات الفائتة التي على المستخدم (اختياري، لعرض المتبقي) */
   qadaOwed: number
@@ -88,6 +90,7 @@ export const DEFAULT_SETTINGS: Settings = {
   quranTarget: 5,
   tahlilTarget: 100,
   salawatTarget: 100,
+  qadaEnabled: true,
   qadaTarget: 5,
   qadaOwed: 0,
   readerScale: 1,

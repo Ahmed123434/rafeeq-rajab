@@ -123,18 +123,44 @@ export function SettingsView() {
         </Row>
         <NumberRow label="هدف التهليل اليومي (مرة)" value={st.tahlilTarget} min={1} onChange={(v) => updateSettings({ tahlilTarget: v })} />
         <NumberRow label="هدف الصلاة على محمد وآله (مرة)" value={st.salawatTarget} min={1} onChange={(v) => updateSettings({ salawatTarget: v })} />
-        <NumberRow
-          label="هدف قضاء الصلوات اليومي (٠ = إخفاء)"
-          value={st.qadaTarget}
-          min={0}
-          onChange={(v) => updateSettings({ qadaTarget: v })}
-        />
-        <NumberRow
-          label="مجموع الصلوات الفائتة عليّ (اختياري)"
-          value={st.qadaOwed}
-          min={0}
-          onChange={(v) => updateSettings({ qadaOwed: v })}
-        />
+        <div className="rounded-xl border border-line p-3">
+          <label className="flex items-center justify-between gap-3">
+            <span>
+              <span className="block text-sm font-semibold">الصلوات الفائتة (القضاء)</span>
+              <span className="block text-xs text-muted">{st.qadaEnabled ? 'مفعّل — يظهر في أعمال اليوم' : 'متوقف — لا يظهر في أعمال اليوم'}</span>
+            </span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="h-6 w-6 accent-[var(--accent)]"
+              checked={st.qadaEnabled}
+              onChange={(e) =>
+                updateSettings({
+                  qadaEnabled: e.target.checked,
+                  // من أخفاه سابقاً بجعل الهدف ٠: نعيد هدفاً افتراضياً عند التفعيل
+                  ...(e.target.checked && st.qadaTarget <= 0 ? { qadaTarget: 5 } : {}),
+                })
+              }
+              aria-label="تفعيل بند الصلوات الفائتة"
+            />
+          </label>
+          {st.qadaEnabled && (
+            <div className="mt-3 space-y-3 border-t border-line pt-3">
+              <NumberRow
+                label="هدف القضاء اليومي (صلاة)"
+                value={Math.max(1, st.qadaTarget)}
+                min={1}
+                onChange={(v) => updateSettings({ qadaTarget: v })}
+              />
+              <NumberRow
+                label="مجموع الصلوات الفائتة عليّ (اختياري)"
+                value={st.qadaOwed}
+                min={0}
+                onChange={(v) => updateSettings({ qadaOwed: v })}
+              />
+            </div>
+          )}
+        </div>
         <div className="flex flex-wrap gap-2">
           <button className={ghostButtonClass} onClick={() => setSheet('goals')}>
             أهدافي الشخصية

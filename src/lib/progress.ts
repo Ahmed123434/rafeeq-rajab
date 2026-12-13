@@ -19,9 +19,9 @@ export function counterTarget(kind: Extract<DeedKind, { type: 'counter' }>, sett
   return typeof kind.target === 'number' ? kind.target : settings[kind.target]
 }
 
-/** كل بنود اليوم: العامة + الخاصة + المخصصة (يُخفى القضاء إن كان هدفه ٠) */
+/** كل بنود اليوم: العامة + الخاصة + المخصصة (يُخفى القضاء إن أوقفه المستخدم من الإعدادات) */
 export function deedsFor(day: number, customs: CustomDeed[], settings: Settings) {
-  const general = GENERAL_DEEDS.filter((d) => !(d.id === 'qada' && settings.qadaTarget <= 0))
+  const general = GENERAL_DEEDS.filter((d) => !(d.id === 'qada' && (!settings.qadaEnabled || settings.qadaTarget <= 0)))
   return { general, special: specialDeedsFor(day), custom: customDeedsFor(day, customs) }
 }
 
